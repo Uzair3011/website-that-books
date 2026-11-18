@@ -144,8 +144,10 @@ if (showcase) {
   const wide = matchMedia("(min-width: 1000px)");
   // On wide screens every open panel is made as tall as the tallest, so as one
   // row opens and another closes the row under the pointer stays under the
-  // pointer, however much each service has to say.
+  // pointer, however much each service has to say. styles.css only reads the
+  // height at 1000px and up, so smaller screens skip the forced layouts.
   const equalise = () => {
+    if (!wide.matches) return;
     showcase.style.setProperty("--svc-copy-min", "0px");
     const tallest = Math.max(
       ...items.map((item) => item.querySelector(".svc-copy").offsetHeight),
@@ -158,13 +160,14 @@ if (showcase) {
 
   // A closed list on a small screen leaves the stage where it was, so the
   // closing panel keeps its content while it animates shut.
-  const place = () => {
+  // On first load nothing animates after the move, so it skips the forced layout.
+  const place = (initial = false) => {
     const home = wide.matches
       ? slot
       : active >= 0 && items[active].querySelector(".svc-panel-inner");
     if (home && stage.parentElement !== home) {
       home.append(stage);
-      void stage.offsetWidth; // so the slide below animates in after the move
+      if (!initial) void stage.offsetWidth; // so the slide below animates in after the move
     }
   };
 
@@ -284,8 +287,9 @@ if (showcase) {
   wide.addEventListener("change", () => {
     if (wide.matches && active < 0) open(shown);
     place();
+    equalise();
   });
-  place();
+  place(true);
 }
 
 const form = $("#inquiry-form");
