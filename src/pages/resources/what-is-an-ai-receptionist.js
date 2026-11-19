@@ -8,7 +8,7 @@ import { articlePage, checklist, price, table } from "../../article-page.js";
 
 const growth = catalogItem("growth-launch-package");
 
-const comparedHeading = "AI receptionist vs human receptionist, answering service or voicemail";
+const comparedHeading = "How an AI receptionist compares with an answering service or voicemail";
 
 // The comparison as a .x-cmp table (assets/styles.css), the AI receptionist
 // column last and tinted. Each row: label, voicemail, in-house receptionist,
@@ -118,6 +118,7 @@ export default articlePage({
         "Most small businesses choose between four options when they cannot answer the phone. Each has a place:",
         comparisonTable,
         "Some callers will not leave a voicemail and will simply try the next business instead. If that is where you lose work, either a human service or an AI receptionist is an improvement. A human service is often the better choice for sensitive calls. An AI receptionist suits businesses with lots of repetitive questions and enquiries outside working hours.",
+        `See the full comparison of <a href="/resources/ai-receptionist-vs-human-receptionist">AI, human and virtual receptionists</a>, with what each costs, its limits and an example call.`,
       ],
     },
     {

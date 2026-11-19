@@ -7,6 +7,7 @@ import localSeoChecklist from "./local-seo-checklist.js";
 import rankInMaps from "./rank-in-google-maps-without-a-shop.js";
 import aiReceptionist from "./what-is-an-ai-receptionist.js";
 import aiReceptionistCost from "./ai-receptionist-cost-uk.js";
+import aiReceptionistVsHuman from "./ai-receptionist-vs-human-receptionist.js";
 import aiReceptionistTrades from "./ai-receptionist-for-trades-teesside.js";
 import aiReceptionistClinics from "./ai-receptionist-for-clinics.js";
 
@@ -18,6 +19,7 @@ export const articles = [
   rankInMaps,
   aiReceptionist,
   aiReceptionistCost,
+  aiReceptionistVsHuman,
   aiReceptionistTrades,
   aiReceptionistClinics,
 ];

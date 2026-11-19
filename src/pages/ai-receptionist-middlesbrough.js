@@ -134,19 +134,17 @@ export default serviceSalesPage({
     },
     {
       q: "Will an AI receptionist replace my staff?",
-      a: "<p>No. It covers the calls and chats nobody is free to answer, such as evenings, weekends and busy moments, and hands anything that needs a person to you or your team. Most businesses use it alongside the people they already have.</p>",
+      a: "<p>No. It covers the calls and chats nobody is free to answer, such as evenings, weekends and busy moments, and hands anything that needs a person to you or your team. Most businesses use it alongside the people they already have. Our side-by-side guide to <a href=\"/resources/ai-receptionist-vs-human-receptionist\">AI receptionist vs human receptionist</a> sets out when a person, or a virtual receptionist service, is the better choice.</p>",
     },
     {
       q: "What can’t an AI receptionist do?",
       a: "<p>It cannot use judgement the way a person can. Ours does not give professional, clinical, legal or financial advice, agree prices for unusual jobs, handle complaints, take payments or card details, or pretend to be human. Those go to you, with the customer’s details already taken.</p>",
     },
   ],
+  // At most three article links (scripts/seo-check.mjs): the cost guide, the
+  // trades guide and, in the FAQ, the comparison guide, which links on to
+  // /resources/what-is-an-ai-receptionist.
   relatedItems: [
-    {
-      href: "/resources/what-is-an-ai-receptionist",
-      label: "What is an AI receptionist?",
-      text: "A plain guide to how it works, what it should not do, and how it compares with an answering service.",
-    },
     {
       href: "/resources/ai-receptionist-cost-uk",
       label: "How much does an AI receptionist cost in the UK?",

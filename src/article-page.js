@@ -115,7 +115,8 @@ export function articlePage({
   relatedItems = [],
   // A paragraph of related links in a box (.rl-related) at the end of the last section.
   relatedLinks = "",
-  // { heading, body, button }; the button goes to the free audit.
+  // { heading, body, button, href }; the button goes to the free audit unless
+  // the article names another page, e.g. /contact.
   closing,
   // The reading layout's section spacing (src/reading.js).
   readingLayout = false,
@@ -169,7 +170,7 @@ ${sections
 
 ${relatedItems.length ? related(relatedItems, "Read next") : ""}
 
-${finalCta({ heading: closing.heading, body: closing.body, primary: closing.button, href: CTA.href })}`;
+${finalCta({ heading: closing.heading, body: closing.body, primary: closing.button, href: closing.href ?? CTA.href })}`;
 
   return {
     path,

@@ -7203,3 +7203,140 @@ svg.icon {
 .l-icons h3{margin:0 0 8px;font-size:19px;line-height:1.3;color:#071313}
 .l-icons p{margin:0;font-size:16px;line-height:1.6;color:#1d2826}
 .x-dec + .rl-prose{margin-top:28px}
+
+/* ───────────────────────── AI vs human receptionist guide (rv-) ─────────────────────────
+   /resources/ai-receptionist-vs-human-receptionist (body.page-rv): the three
+   picks in the short answer, a comparison table that turns into one card per
+   question on a phone, the dark "can't do" panel and its handover steps, the
+   example call in three lanes, the fit cards, the "why" list and the /pricing
+   card beside the price copy. Each option keeps one colour throughout: AI
+   lime, virtual service mint, in-house ink. */
+.page-rv .article-hero{padding-bottom:56px}
+.page-rv main > section:not(.hero):not(.cta-band){padding-block:64px}
+.page-rv .cta-band{padding-top:64px}
+.page-rv .container > div.section-head.sp-stacked-head:has(+ .sp-local-copy) > h2{max-width:1040px;font-size:40px;text-wrap:pretty}
+.page-rv .container > .sp-stacked-head + .sp-local-copy > p:not([class]),
+.page-rv .rv-price-copy p{max-width:1040px;font-size:18px;line-height:1.7;color:#1d2826}
+.page-rv .sp-local-copy :is(ul,ol,dl)[class^="rv-"]{list-style:none;margin:0;padding:0}
+.page-rv .sp-local-copy [class^="rv-"] h3{margin:0}
+
+/* The short answer's three picks */
+.page-rv .article-summary ul.rv-picks{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.rv-picks li{display:grid;gap:4px;align-content:start;padding:14px 16px;border-radius:12px;background:#fff;border-top:4px solid #c9ff4a;font-size:15px;line-height:1.5;color:#1d2826}
+.rv-picks li:nth-child(2){border-top-color:#83e7da}
+.rv-picks li:nth-child(3){border-top-color:#071313}
+.rv-picks b{font-size:16px;color:#071313}
+
+/* The comparison table */
+.rv-cmp{margin-top:8px;border:1px solid #e2e6dc;border-radius:20px;background:#fff;overflow:hidden}
+.rv-cmp table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:15px;line-height:1.55}
+.rv-cmp th,.rv-cmp td{padding:16px 18px;text-align:left;vertical-align:top;border-bottom:1px solid #eef0e9;color:#1d2826}
+.rv-cmp tbody tr:last-child > *{border-bottom:0}
+.rv-cmp thead th{padding-top:20px;font-size:16px;font-weight:600;color:#071313;background:#f8f9f4;border-bottom:1px solid #e2e6dc}
+.rv-cmp thead th:first-child{width:19%}
+.rv-cmp thead th[class]::before{content:"";display:block;width:28px;height:6px;margin-bottom:10px;border-radius:3px;background:#071313}
+.rv-cmp thead th.rv-ai::before{background:#c9ff4a}
+.rv-cmp thead th.rv-virtual::before{background:#83e7da}
+.rv-cmp tbody th{font-weight:600;color:#071313;background:#fbfcf8}
+.rv-cmp td.rv-ai{background:#f7ffe6}
+
+/* What it can't do: a dark panel, each limit beside what happens instead */
+.page-rv .sp-local-copy ul.rv-limits{padding:8px 32px;border-radius:24px;background:#071313}
+.rv-limits li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;padding:22px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.rv-limits li:last-child{border-bottom:0}
+.rv-limit{position:relative;padding-left:40px}
+.rv-limit::before{content:"";position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;border:2px solid #ff8f7a;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 8l8 8M16 8l-8 8' fill='none' stroke='%23ff8f7a' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center/16px no-repeat}
+.page-rv .sp-local-copy .rv-limit h3{font-size:19px;line-height:1.35;color:#fff}
+.page-rv .sp-local-copy .rv-limits p{margin:6px 0 0;font-size:16px;line-height:1.6;color:rgba(255,255,255,.72)}
+.page-rv .sp-local-copy .rv-limits .rv-instead{margin:0;color:#fff}
+.rv-instead b{display:block;margin-bottom:4px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#83e7da}
+
+/* How it hands over */
+.rv-tag{margin:0;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#56625f}
+.page-rv .sp-local-copy .rv-tag{color:#56625f}
+.rv-handover{padding:24px 28px 26px;border:1px solid #e2e6dc;border-radius:20px;background:#f4f5ef}
+.page-rv .sp-local-copy .rv-handover ol{list-style:none;margin:16px 0 0;padding:0;counter-reset:rvh;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.rv-handover li{counter-increment:rvh;display:grid;grid-template-columns:34px minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:12px;row-gap:2px;font-size:15px;line-height:1.55;color:#1d2826}
+.rv-handover li::before{content:counter(rvh);grid-row:1 / span 2;align-self:start;width:32px;height:32px;border-radius:50%;background:#c9ff4a;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#071313}
+.rv-handover b{align-self:center;min-height:32px;display:flex;align-items:center;font-size:16px;line-height:1.3;color:#071313}
+
+/* The example call in three lanes */
+.rv-scenario{border:1px solid #e2e6dc;border-radius:24px;background:#fff;overflow:hidden}
+.rv-scene{padding:28px 32px;background:linear-gradient(160deg,#f0ffc8 0%,#fffbe8 100%);border-bottom:1px solid #e6efc9}
+.page-rv .sp-local-copy .rv-scene-text{margin:10px 0 0;max-width:62ch;font-size:21px;line-height:1.45;font-weight:600;letter-spacing:-.01em;color:#071313}
+.page-rv .sp-local-copy .rv-scene-base{margin:12px 0 0;font-size:16px;line-height:1.6;color:#56625f}
+.page-rv .sp-local-copy ul.rv-lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.rv-lanes li{padding:24px 28px 26px;border-top:5px solid #071313}
+.rv-lanes li + li{border-left:1px solid #eef0e9}
+.rv-lanes li.rv-ai{border-top-color:#c9ff4a}
+.rv-lanes li.rv-virtual{border-top-color:#83e7da}
+.page-rv .sp-local-copy .rv-lanes h3{font-size:18px;line-height:1.3;color:#071313}
+.page-rv .sp-local-copy .rv-lanes p{margin:10px 0 0;font-size:16px;line-height:1.6;color:#1d2826}
+.page-rv .sp-local-copy .rv-scene-note{margin:0;padding:12px 32px;border-top:1px solid #eef0e9;font-size:14px;color:#56625f;background:#fbfcf8}
+
+/* When each one is the better choice */
+.rv-fit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.rv-fit > div{padding:26px 26px 28px;border-radius:20px;background:#f4f5ef}
+.rv-fit > .rv-inhouse{background:#071313}
+.rv-fit > .rv-virtual{background:#e3f6f3}
+.page-rv .sp-local-copy .rv-fit h3{margin:0 0 16px;font-size:19px;line-height:1.3;color:#071313}
+.page-rv .sp-local-copy .rv-fit .rv-inhouse h3{color:#fff}
+.page-rv .sp-local-copy .rv-fit ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.page-rv .sp-local-copy .rv-fit li{position:relative;padding-left:22px;font-size:16px;line-height:1.55;color:#1d2826}
+.page-rv .sp-local-copy .rv-fit .rv-inhouse li{color:rgba(255,255,255,.85)}
+.rv-fit li::before{content:"";position:absolute;left:0;top:9px;width:9px;height:9px;border-radius:50%;background:#071313}
+.rv-fit .rv-ai li::before{background:#9ccc2a}
+.rv-fit .rv-inhouse li::before{background:#c9ff4a}
+
+/* Why Veltra Media: two columns of short definitions */
+.page-rv .sp-local-copy dl.rv-why{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}
+.rv-why > div{padding:18px 0 18px 20px;border-top:1px solid #d9ddd2;position:relative}
+.rv-why > div::before{content:"";position:absolute;left:0;top:22px;width:4px;height:20px;border-radius:2px;background:#c9ff4a}
+.rv-why dt{font-size:17px;font-weight:600;color:#071313}
+.rv-why dd{margin:4px 0 0;font-size:16px;line-height:1.6;color:#1d2826}
+
+/* Price: the copy beside the /pricing card */
+.rv-price{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,1fr);gap:40px;align-items:start}
+.rv-price-copy{display:grid;gap:16px}
+.page-rv .rv-price-copy p{margin:0}
+.page-rv .rv-price-card{background:#f4f5ef;border-color:#e2e6dc}
+.page-rv .sp-local-copy .rv-price-card p{margin:0;color:#1d2826}
+.page-rv .sp-local-copy .rv-price-card .price-amount span{color:#56625f}
+.page-rv .sp-local-copy .rv-price-card ul.tick-list{list-style:none;padding:16px 0 0;color:#071313}
+.page-rv .sp-local-copy .rv-price-card .rv-price-small{font-size:14px;color:#56625f}
+
+@media (max-width:900px){
+.page-rv .article-summary ul.rv-picks,.rv-fit{grid-template-columns:1fr}
+.page-rv .sp-local-copy ul.rv-lanes{grid-template-columns:1fr}
+.rv-lanes li + li{border-left:0}
+.rv-price{grid-template-columns:1fr;gap:28px}
+}
+@media (max-width:767px){
+.page-rv main > section:not(.hero):not(.cta-band){padding-block:44px}
+.page-rv .article-hero{padding-bottom:40px}
+.page-rv .cta-band{padding-top:44px}
+.page-rv .container > div.section-head.sp-stacked-head:has(+ .sp-local-copy) > h2{font-size:30px}
+.page-rv .container > .sp-stacked-head + .sp-local-copy > p:not([class]),.page-rv .rv-price-copy p{font-size:17px}
+/* The table becomes one card per question, each answer labelled with its option. */
+.rv-cmp{border:0;border-radius:0;background:none;overflow:visible}
+.rv-cmp table,.rv-cmp tbody,.rv-cmp tr,.rv-cmp th,.rv-cmp td{display:block;width:auto}
+.rv-cmp thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.rv-cmp tbody{display:grid;gap:14px}
+.rv-cmp tr{border:1px solid #e2e6dc;border-radius:18px;background:#fff;overflow:hidden}
+.rv-cmp tbody th{padding:14px 18px;font-size:17px;background:#071313;color:#fff;border-bottom:0}
+.rv-cmp td{padding:12px 18px 14px;border-bottom:1px solid #eef0e9;border-left:4px solid #071313}
+.rv-cmp tbody tr > td:last-child{border-bottom:0}
+.rv-cmp td::before{content:attr(data-label);display:block;margin-bottom:4px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#56625f}
+.rv-cmp td.rv-ai{border-left-color:#c9ff4a}
+.rv-cmp td.rv-virtual{border-left-color:#83e7da}
+.page-rv .sp-local-copy ul.rv-limits{padding:4px 20px}
+.rv-limits li{grid-template-columns:1fr;gap:12px;padding:20px 0}
+.rv-instead{padding-left:40px}
+.rv-handover{padding:20px}
+.page-rv .sp-local-copy .rv-handover ol{grid-template-columns:1fr;gap:16px}
+.rv-scene{padding:22px 20px}
+.page-rv .sp-local-copy .rv-scene-text{font-size:18px}
+.rv-lanes li{padding:20px}
+.page-rv .sp-local-copy .rv-scene-note{padding:12px 20px}
+.page-rv .sp-local-copy dl.rv-why{grid-template-columns:1fr}
+}
