@@ -65,7 +65,7 @@ const GUIDES = [
     summary:
       "AI is good at answering the same factual question many times, at being there at eleven on a Sunday night and at turning an anonymous visitor into a real enquiry. It should not give professional advice, pretend to be human, or be bought because it sounds modern.",
     more: [
-      { href: "/ai-agents-teesside", label: "AI agents for local businesses, explained" },
+      { href: "/resources/what-can-ai-agents-do-for-small-business", label: "Read the full guide to what AI agents can do for a small business" },
       { href: "/resources/what-is-an-ai-receptionist", label: "What an AI receptionist is, and what it can actually do" },
     ],
   },

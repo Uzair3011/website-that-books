@@ -18,7 +18,7 @@ export default serviceSalesPage({
   points: [
     { label: "Timeline agreed in writing", text: "Your automated CRM pipeline" },
     { label: "Every enquiry in one place", text: "Calls, texts and emails logged together" },
-    { label: "Zero manual admin", text: "Follow-ups and reminders run themselves" },
+    { label: "Far less manual chasing", text: "Follow-ups and reminders go out automatically" },
   ],
   proof: {
     heading: "From Chaos to Clockwork.",
@@ -27,15 +27,16 @@ export default serviceSalesPage({
       {
         title: "Example scenario: automated follow-up",
         stats: [
-          { label: "Before", value: "40%", text: "of quotes sent were never followed up on." },
-          { label: "After", value: "65%", text: "Automated SMS follow-ups increased quote-acceptance rate by 65%. Zero manual admin required." },
+          // Words only: no figures or results, as this is not a real client (docs/seo/claims-review.md).
+          { label: "Before", text: "Quotes go out, and chasing them depends on remembering to." },
+          { label: "After", text: "Each quote gets a polite follow-up at a set time, and replies come straight back to you." },
         ],
       },
     ],
   },
   problem: {
     heading: "If you are running your local business out of your email inbox, an Excel sheet, and text messages on your personal phone, you are capping your income.",
-    body: "You send out a quote on Tuesday. You get busy on Wednesday. By Friday, you forgot to follow up. On Monday, you finally text them, only to hear: “Sorry mate, we already went with someone else.” That is the sound of thousands of pounds slipping through the cracks because your admin is a mess.",
+    body: "You send out a quote on Tuesday. You get busy on Wednesday. By Friday, you forgot to follow up. On Monday, you finally text them, only to hear: “Sorry mate, we already went with someone else.” That is the sound of enquiries and quotes slipping through the cracks because your admin is a mess.",
     visual: V.messyAdmin,
   },
   solution: {
@@ -45,18 +46,18 @@ export default serviceSalesPage({
     items: [
       {
         icon: "refresh",
-        title: "The Relentless Follow-Up",
-        text: "When you send a quote, our system automatically texts and emails the customer 2, 5, and 7 days later until they say yes.",
+        title: "Automatic Follow-Up",
+        text: "When you send a quote, our system follows up with a polite reminder at set times, only to customers who have agreed to hear from you.",
       },
       {
         icon: "layout",
         title: "One Central Hub",
-        text: "Every call, text, and email from a client is logged in one simple dashboard. You know exactly where every penny is.",
+        text: "Every enquiry and job is logged in one simple dashboard.",
       },
       {
         icon: "bell",
         title: "Automated Reminders",
-        text: "It automatically texts your clients 24 hours before a job so you never show up to an empty house again.",
+        text: "It automatically texts your clients 24 hours before a job to help cut no-shows.",
       },
     ],
   },
@@ -65,7 +66,7 @@ export default serviceSalesPage({
     highlight: "Automated Revenue Engine:",
     items: [
       { icon: "chart", title: "Centralised Lead Command Dashboard", text: "Every lead, text, call, and quote organised in one single view." },
-      { icon: "refresh", title: "The “Relentless Follow-Up” Sequence", text: "Automated SMS and email follow-ups to close quotes you sent days ago." },
+      { icon: "refresh", title: "The Follow-Up Sequence", text: "Automated SMS and email follow-ups to close quotes you sent days ago." },
       { icon: "calendar", title: "Self-Serve Client Booking System", text: "Let clients pick their own times without the back-and-forth messaging." },
       { icon: "bell", title: "Automated Pre & Post-Job SMS Reminders", text: "Reminds clients before each job to help cut no-shows, and asks for a review afterwards." },
     ],

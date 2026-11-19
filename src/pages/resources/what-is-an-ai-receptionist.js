@@ -57,7 +57,7 @@ export default articlePage({
           <li><strong>It is not an expert.</strong> It knows what you tell it. It should not give professional, legal, financial, clinical or safety advice.</li>
           <li><strong>It is not a replacement for you.</strong> Its job is to make sure an enquiry is not lost, then hand it to a person.</li>
         </ul>`,
-        `For the wider picture of what AI can do in a small business, from answering to booking and follow-up, see our overview of <a href="/ai-agents-teesside">AI agents for local businesses</a>.`,
+        `For the wider picture of what AI can do in a small business, from answering to booking and follow-up, see our overview of <a href="/ai-agents-teesside">AI agents for local businesses</a>. For the jobs an agent can take on and what it should never be trusted with, read <a href="/resources/what-can-ai-agents-do-for-small-business">which jobs to hand to an AI agent</a>.`,
       ],
     },
     {

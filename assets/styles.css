@@ -7340,3 +7340,167 @@ svg.icon {
 .page-rv .sp-local-copy .rv-scene-note{padding:12px 20px}
 .page-rv .sp-local-copy dl.rv-why{grid-template-columns:1fr}
 }
+
+/* ───────────────────────── AI agents for small business guide (ag-) ─────────────────────────
+   /resources/what-can-ai-agents-do-for-small-business (body.page-ag): chips
+   in the short answer, the chatbot / assistant / agent trio, the voice-agent
+   strip, the jobs grid with a "still needs you" foot on each card, the
+   "keep with a person" panel and its approval and handover flows, the
+   before/after week, the start path beside the money-wasters, the two-column
+   checklist and the two /pricing cards. Text and blocks hold to the 1040px
+   measure from the left edge of the logo, like the other articles. */
+.page-ag .article-hero{padding-bottom:56px}
+.page-ag main > section:not(.hero):not(.cta-band){padding-block:64px}
+.page-ag .cta-band{padding-top:64px}
+.page-ag .container > div.section-head.sp-stacked-head:has(+ .sp-local-copy) > h2{max-width:1040px;font-size:40px;text-wrap:pretty}
+.page-ag .container > .sp-stacked-head + .sp-local-copy > p:not([class]){max-width:1040px;font-size:18px;line-height:1.7;color:#1d2826}
+.page-ag .sp-local-copy :is(ul,ol,dl)[class^="ag-"],.page-ag .sp-local-copy [class^="ag-"] :is(ul,ol){list-style:none;margin:0;padding:0}
+.page-ag .sp-local-copy [class^="ag-"] h3{margin:0}
+.page-ag .sp-local-copy [class^="ag-"] p{margin:0}
+.ag-tag{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#56625f}
+.page-ag .sp-local-copy .ag-tag{color:#56625f}
+.ag-mark{flex:none;display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:#c9ff4a;color:#071313}
+.ag-mark svg{width:22px;height:22px}
+
+/* The short answer: two rows of chips */
+.ag-fit{display:grid;gap:14px;margin-top:18px}
+.page-ag .article-summary p.ag-fit-label{margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#31403e}
+.page-ag .ag-chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.ag-chips li{padding:6px 12px;border-radius:999px;background:#071313;color:#fff;font-size:14px;line-height:1.35;font-weight:500}
+.ag-chips-keep li{background:#fff;color:#071313;border:1px dashed #8a948f}
+
+/* Agent vs chatbot vs assistant: three cards, the agent in ink */
+.page-ag .sp-local-copy ul.ag-trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.ag-trio > li{display:flex;flex-direction:column;padding:26px 24px 24px;border-radius:22px;background:#fff;border:1px solid #e2e6dc}
+/* From 901px the three cards share six rows (mark, name, line and the three
+   facts), so each fact lines up across the cards. */
+@media (min-width:901px){.page-ag .sp-local-copy ul.ag-trio{grid-template-rows:repeat(6,auto);row-gap:0}.ag-trio > li{display:grid;grid-row:span 6;grid-template-rows:subgrid}.ag-trio dl{grid-row:span 3;grid-template-rows:subgrid}}
+.ag-trio .ag-mark{margin-bottom:16px;background:#f4f5ef;border:1px solid #e2e6dc}
+.page-ag .sp-local-copy .ag-trio h3{font-size:19px;line-height:1.3;color:#071313}
+.page-ag .sp-local-copy .ag-trio > li > p{margin:6px 0 18px;font-size:15px;line-height:1.55;color:#56625f}
+.ag-trio dl{margin:0;display:grid}
+.ag-trio dl > div{padding:11px 0;border-top:1px solid #eef0e9}
+.ag-trio dt{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#56625f}
+.ag-trio dd{margin:3px 0 0;font-size:15px;line-height:1.5;color:#071313}
+.ag-trio > li.ag-agent{background:#071313;border-color:#071313;box-shadow:0 18px 40px -26px rgba(7,19,19,.8)}
+.ag-trio .ag-agent .ag-mark{background:#c9ff4a;border-color:#c9ff4a}
+.page-ag .sp-local-copy .ag-trio .ag-agent h3{color:#fff}
+.page-ag .sp-local-copy .ag-trio .ag-agent > p{color:rgba(255,255,255,.72)}
+.ag-trio .ag-agent dl > div{border-top-color:rgba(255,255,255,.14)}
+.ag-trio .ag-agent dt{color:#c9ff4a}
+.ag-trio .ag-agent dd{color:#fff}
+
+/* Voice agent: a mint strip with the phone mark */
+.ag-voice{display:flex;gap:18px;align-items:flex-start;padding:24px 28px;border-radius:20px;background:#e3f6f3;border:1px solid #c7ebe5}
+.ag-voice .ag-mark{background:#071313;color:#83e7da}
+.page-ag .sp-local-copy .ag-voice h3{font-size:19px;color:#071313}
+.page-ag .sp-local-copy .ag-voice p{margin-top:6px;font-size:16px;line-height:1.65;color:#1d2826}
+
+/* Jobs: 2 × 2 cards, each with a white "still needs you" foot */
+.page-ag .sp-local-copy ul.ag-jobs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.ag-jobs > li{display:flex;flex-direction:column;border-radius:22px;background:#f4f5ef;border:1px solid #e2e6dc;overflow:hidden}
+.ag-job-head{display:flex;align-items:center;gap:14px;padding:24px 26px 0}
+.page-ag .sp-local-copy .ag-jobs h3{font-size:20px;line-height:1.25;color:#071313}
+.page-ag .sp-local-copy .ag-does{flex:1;padding:14px 26px 22px;font-size:16px;line-height:1.65;color:#1d2826}
+.ag-you{display:flex;gap:12px;align-items:flex-start;padding:16px 26px 18px;background:#fff;border-top:1px dashed #c9cfc4}
+.ag-you-mark{flex:none;display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#071313;color:#fff}
+.ag-you-mark svg{width:16px;height:16px}
+.page-ag .sp-local-copy .ag-you p{font-size:15px;line-height:1.55;color:#1d2826}
+.ag-you b{display:block;margin-bottom:2px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#071313}
+
+/* Keep with a person: a coral-edged panel of six tiles */
+.ag-stop{padding:26px 28px 28px;border-radius:24px;background:#fff6f3;border:1px solid #f6d5cc;border-top:6px solid #ff6b4a}
+.page-ag .sp-local-copy .ag-stop > ul{margin-top:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ag-stop li{padding:18px 18px 20px;border-radius:16px;background:#fff;border:1px solid #f3e1dc}
+.ag-stop-mark{display:flex;align-items:center;justify-content:center;width:36px;height:36px;margin-bottom:12px;border-radius:10px;background:#ffe3dc;color:#b8331a}
+.ag-stop-mark svg{width:20px;height:20px}
+.page-ag .sp-local-copy .ag-stop h3{font-size:17px;line-height:1.3;color:#071313}
+.page-ag .sp-local-copy .ag-stop li p{margin-top:6px;font-size:15px;line-height:1.55;color:#1d2826}
+.page-ag .sp-local-copy h3.ag-sub{margin:12px 0 0;font-size:24px;line-height:1.25;letter-spacing:-.015em;color:#071313}
+
+/* Approval and handover: two flows of three steps */
+.ag-gates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.ag-gate{padding:24px 26px 26px;border-radius:22px;border:1px solid #e2e6dc;background:#f4f5ef}
+.ag-gate.ag-handover{background:#fff}
+.page-ag .sp-local-copy .ag-gate h3{font-size:18px;line-height:1.3;color:#071313}
+.page-ag .sp-local-copy .ag-gate ol{margin:16px 0;display:grid;gap:0;counter-reset:agg}
+.ag-gate li{counter-increment:agg;position:relative;display:flex;align-items:center;gap:12px;padding:0 0 18px;font-size:15px;font-weight:600;line-height:1.4;color:#071313}
+.ag-gate li:last-child{padding-bottom:0}
+.ag-gate li::before{content:counter(agg);flex:none;position:relative;z-index:1;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#071313;color:#c9ff4a;font-size:13px;font-weight:700}
+.ag-gate li:not(:last-child)::after{content:"";position:absolute;left:14px;top:30px;bottom:0;width:2px;background:#c9cfc4}
+.ag-approve li:nth-child(2)::before{background:#c9ff4a;color:#071313}
+.ag-handover li:nth-child(3)::before{background:#83e7da;color:#071313}
+.page-ag .sp-local-copy .ag-gate > p{font-size:15px;line-height:1.6;color:#56625f}
+
+/* The week: a day per row, before and after side by side */
+.ag-week{border-radius:24px;border:1px solid #e2e6dc;background:#f4f5ef;overflow:hidden}
+.ag-week-scene{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;padding:22px 28px;background:#071313}
+.page-ag .sp-local-copy .ag-week-scene .ag-tag{color:#c9ff4a}
+.page-ag .sp-local-copy .ag-week-scene p.ag-week-text{font-size:18px;line-height:1.5;font-weight:600;color:#fff}
+.page-ag .sp-local-copy ol.ag-days{display:grid}
+.ag-days > li{display:grid;grid-template-columns:170px minmax(0,1fr) minmax(0,1fr);gap:20px;padding:22px 28px;border-top:1px solid #e2e6dc}
+.ag-days > li:first-child{border-top:0}
+.page-ag .sp-local-copy .ag-days h3{font-size:16px;line-height:1.35;color:#071313}
+.ag-before,.ag-after{padding:14px 16px 16px;border-radius:14px}
+.ag-before{background:#fff;border:1px solid #e2e6dc}
+.ag-after{background:#f0ffcf;border:1px solid #d8f08f}
+.ag-before b,.ag-after b{display:block;margin-bottom:4px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#56625f}
+.ag-after b{color:#3f5a00}
+.page-ag .sp-local-copy .ag-days p{font-size:15px;line-height:1.55;color:#1d2826}
+.page-ag .sp-local-copy .ag-week-note{padding:12px 28px;border-top:1px solid #e2e6dc;font-size:14px;color:#56625f;background:#fff}
+
+/* How to start: a vertical numbered path beside the money-wasters */
+.ag-start{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:36px;align-items:start}
+.page-ag .sp-local-copy ol.ag-path{counter-reset:agp;display:grid}
+.ag-path li{counter-increment:agp;position:relative;padding:0 0 26px 66px}
+.ag-path li:last-child{padding-bottom:0}
+.ag-path li::before{content:"0" counter(agp);position:absolute;left:0;top:0;width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:#c9ff4a;color:#071313;font-size:15px;font-weight:700;letter-spacing:.02em}
+.ag-path li:not(:last-child)::after{content:"";position:absolute;left:22px;top:54px;bottom:6px;width:2px;background:repeating-linear-gradient(#071313 0 6px,transparent 6px 12px)}
+.page-ag .sp-local-copy .ag-path h3{padding-top:10px;font-size:19px;line-height:1.3;color:#071313}
+.page-ag .sp-local-copy .ag-path p{margin-top:6px;font-size:16px;line-height:1.65;color:#1d2826}
+.ag-waste{position:sticky;top:calc(var(--header-h) + 24px);padding:24px 24px 26px;border-radius:22px;background:#071313}
+.page-ag .sp-local-copy .ag-waste .ag-tag{color:#c9ff4a}
+.page-ag .sp-local-copy .ag-waste ul{margin-top:14px;display:grid;gap:14px}
+.ag-waste li{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.55;color:rgba(255,255,255,.88)}
+.ag-waste-mark{flex:none;display:flex;align-items:center;justify-content:center;width:22px;height:22px;margin-top:1px;border-radius:50%;border:1.5px solid #ff8f7a;color:#ff8f7a}
+.ag-waste-mark svg{width:13px;height:13px;stroke-width:2.6}
+
+/* Why Veltra Media: the shared checklist in two columns */
+.page-ag .sp-local-copy ul.article-checklist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 40px;max-width:1040px;padding-left:0}
+.page-ag .sp-local-copy .article-checklist li{font-size:16px;line-height:1.6}
+.page-ag .article-checklist b{color:#071313}
+
+/* Price: the two /pricing cards side by side */
+.ag-prices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.page-ag .ag-prices .price-card{background:#f4f5ef;border-color:#e2e6dc}
+.page-ag .sp-local-copy .ag-prices .price-card p{margin:0;color:#1d2826}
+.page-ag .sp-local-copy .ag-prices .price-amount span{color:#56625f}
+.page-ag .sp-local-copy .ag-prices ul.tick-list{list-style:none;padding:16px 0 0;color:#071313}
+
+@media (max-width:900px){
+.page-ag .sp-local-copy ul.ag-trio,.page-ag .sp-local-copy .ag-stop > ul{grid-template-columns:1fr}
+.ag-start{grid-template-columns:1fr;gap:28px}
+.ag-waste{position:static}
+.ag-days > li{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.ag-days > li > h3{grid-column:1 / -1}
+}
+@media (max-width:767px){
+.page-ag main > section:not(.hero):not(.cta-band){padding-block:44px}
+.page-ag .article-hero{padding-bottom:40px}
+.page-ag .cta-band{padding-top:44px}
+.page-ag .container > div.section-head.sp-stacked-head:has(+ .sp-local-copy) > h2{font-size:30px}
+.page-ag .container > .sp-stacked-head + .sp-local-copy > p:not([class]){font-size:17px}
+.page-ag .sp-local-copy ul.ag-jobs,.ag-gates,.ag-prices,.page-ag .sp-local-copy ul.article-checklist{grid-template-columns:1fr}
+.ag-voice{flex-direction:column;padding:22px 20px}
+.ag-job-head{padding:20px 20px 0}
+.page-ag .sp-local-copy .ag-does{padding:12px 20px 18px}
+.ag-you{padding:14px 20px 16px}
+.ag-stop{padding:22px 18px 20px}
+.ag-gate{padding:22px 20px}
+.ag-week-scene{padding:20px}
+.ag-days > li{grid-template-columns:1fr;gap:10px;padding:20px}
+.page-ag .sp-local-copy .ag-week-note{padding:12px 20px}
+.ag-path li{padding-left:58px}
+.ag-path li::before{width:42px;height:42px}
+.ag-path li:not(:last-child)::after{left:20px;top:50px}
+}

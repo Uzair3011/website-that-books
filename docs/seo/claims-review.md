@@ -144,7 +144,7 @@ Applied 12 Oct 2026 on branch `seo/tees-valley`. The owner decided:
 | A4 | Kept and labelled. Section heading "The Proof is in the Pipeline." renamed to "Example scenario". Title now "Example scenario: a local plumber". Ranking intro ("Went from Page 3 of Google to the #1 Map Pack spot…") replaced with a description of the work: "Set up a complete, accurate Google Business Profile and a matching service page for “emergency plumber” searches in Middlesbrough." The "45" calls figure is unchanged. |
 | A5 | Kept and labelled. Section heading "We Buy Clients For Pennies On The Pound." renamed to "Example scenario". Title "Google Ads Client" now "Example scenario: a business running Google Ads". Stat label "The Veltra Fix" renamed to "The fix". Figures unchanged. |
 | A6 | Kept and labelled. "Real Lead Captured" renamed to "Example scenario: an after-hours enquiry". Section heading "The Employee That Never Sleeps." kept, as it does not imply a client. "£250" unchanged. |
-| A7 | Kept and labelled. Title now "Example scenario: automated follow-up". Stat labels "Before Veltra" and "After Veltra" renamed to "Before" and "After". Section heading "From Chaos to Clockwork." kept. Figures unchanged. |
+| A7 | Kept and labelled. Title now "Example scenario: automated follow-up". Stat labels "Before Veltra" and "After Veltra" renamed to "Before" and "After". Section heading "From Chaos to Clockwork." kept. Figures unchanged. **Updated 20 Nov 2026:** figures and result claims removed (see J). |
 
 ### B. Unsourced statistics
 
@@ -203,6 +203,22 @@ Applied 12 Oct 2026 on branch `seo/tees-valley`. The owner decided:
 |---|---|
 | F1-F4 | Image figures unchanged (decision 7). On the sales pages they sit in the section now headed "Illustrative examples", and every case card next to them carries the visible label. |
 | F5-F7 | Unchanged (decision 7). These are on the homepage and `/services`, outside the sales template, so no visible "illustration" caption has been added. Still open. |
+
+## J. Follow-up, 20 Nov 2026: `/crm-booking-automation`
+
+Owner decision: remove the remaining figures and result claims on this page, with wording changes only (same components and layout). Every new sentence matches the page's own offer list and the `/pricing` card ("Confirmations and reminders", "Consent-based email follow-up").
+
+| Where | Before | After |
+|---|---|---|
+| Case card A7, "Before" | "40%" "of quotes sent were never followed up on." | "Quotes go out, and chasing them depends on remembering to." (no figure) |
+| Case card A7, "After" | "65%" "Automated SMS follow-ups increased quote-acceptance rate by 65%. Zero manual admin required." | "Each quote gets a polite follow-up at a set time, and replies come straight back to you." (no figure) |
+| Hero point | "Zero manual admin": "Follow-ups and reminders run themselves" | "Far less manual chasing": "Follow-ups and reminders go out automatically" ("run themselves" overstated it, since they follow rules agreed in writing) |
+| Problem body | "…the sound of thousands of pounds slipping through the cracks…" | "…the sound of enquiries and quotes slipping through the cracks…" |
+| Solution, "The Relentless Follow-Up" | "…automatically texts and emails the customer 2, 5, and 7 days later until they say yes." | "…follows up with a polite reminder at set times, only to customers who have agreed to hear from you." |
+| Solution, "One Central Hub" | "You know exactly where every penny is." | "You can see every enquiry and job in one place." |
+| Solution, "Automated Reminders" | "…24 hours before a job so you never show up to an empty house again." | "…24 hours before a job to help cut no-shows." |
+
+The case card keeps its visible "Illustrative example, not a real client result" label. The pipeline illustration (F-section, decision 7) is unchanged: its mock-up job values sit in the section headed "Illustrative examples".
 
 ### Still open
 

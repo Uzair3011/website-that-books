@@ -10,6 +10,7 @@ import aiReceptionistCost from "./ai-receptionist-cost-uk.js";
 import aiReceptionistVsHuman from "./ai-receptionist-vs-human-receptionist.js";
 import aiReceptionistTrades from "./ai-receptionist-for-trades-teesside.js";
 import aiReceptionistClinics from "./ai-receptionist-for-clinics.js";
+import aiAgentsSmallBusiness from "./what-can-ai-agents-do-for-small-business.js";
 
 export const articles = [
   websiteCost,
@@ -22,4 +23,5 @@ export const articles = [
   aiReceptionistVsHuman,
   aiReceptionistTrades,
   aiReceptionistClinics,
+  aiAgentsSmallBusiness,
 ];

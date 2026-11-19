@@ -64,6 +64,7 @@ export default stackedPage({
           <li><strong>Follow-up.</strong> A reminder before an appointment, a nudge on a quote, a review request afterwards.</li>
         </ul>`,
         `The first three are what our <a href="/ai-receptionist-middlesbrough">AI receptionist</a> and website chat is built to do. Follow-up, reminders and keeping every enquiry in one place sit in <a href="/crm-booking-automation">booking and CRM automation for small businesses</a>. Both have a fixed scope and a published price.`,
+        `For more of the jobs an agent can take on, what it should never be trusted with and how to start without wasting money, read our guide to <a href="/resources/what-can-ai-agents-do-for-small-business">what AI agents can do for a small business</a>.`,
       ],
     },
     {
