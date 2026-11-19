@@ -17,6 +17,28 @@ const uses = `<ul class="t-strip">
           <li><strong>Billingham contractors</strong><span>Takes a site manager’s quote request: the work, the site and the deadline.</span></li>
         </ul>`;
 
+// "Local SEO in Stockton-on-Tees and Billingham": the .x-dec rows in assets/styles.css.
+const searches = [
+  {
+    when: "a Norton homeowner searches “boiler repair near me”",
+    what: "Showing up in Maps",
+    text: "Google weighs distance and relevance. You cannot move, so your profile must be complete and accurate.",
+  },
+  {
+    when: "you work from a van, not a shop, and cover Thornaby, Billingham and Yarm",
+    what: "Service areas on your profile",
+    text: "Set it up as a service-area business: your address stays hidden and you list only the places you cover.",
+  },
+  {
+    when: "someone in Yarm is comparing three firms on the map",
+    what: "Genuine reviews",
+    text: "Steady reviews from real customers, each with a short reply, help with prominence and their choice.",
+  },
+];
+const searchRows = `<ul class="x-dec">${searches
+  .map((item) => `<li><div class="x-if"><b>If</b>${item.when}</div><div class="x-arrow" aria-hidden="true"></div><div class="x-then"><strong>${item.what}</strong><span>${item.text}</span></div></li>`)
+  .join("")}</ul>`;
+
 export default areaPage({
   path: "/web-design-stockton-on-tees",
   title: "Web Design Stockton-on-Tees & Billingham | Veltra Media",
@@ -95,6 +117,16 @@ export default areaPage({
       body: [
         "Veltra Media has no office in Stockton or Billingham. We are based in Middlesbrough and work across the Tees Valley. Most projects run online: a video call, a written proposal with a fixed price, drafts to check, then launch.",
         `Every package has a price before we talk: <a href="/pricing">see the full price list</a>. If you already have a site and are unsure what is holding it back, <a href="/free-website-audit">ask for a free website audit</a> first.`,
+      ],
+    },
+    {
+      eyebrow: "Search and Maps",
+      // .x-nw keeps the hyphenated town name on one line.
+      heading: 'Local SEO in <span class="x-nw">Stockton-on-Tees</span> and Billingham',
+      body: [
+        "Local SEO across the borough means matching the patch a customer searches from. Three everyday searches show how.",
+        searchRows,
+        `All three are covered by <a href="/local-seo-middlesbrough">our local SEO service</a>, alongside service and area pages and local schema. Only need the profile sorted? See <a href="/google-business-profile">Google Business Profile setup on its own</a>.`,
       ],
     },
   ],

@@ -1,6 +1,7 @@
 // Local facts on this page are listed in docs/seo/owner-todo.md under
 // "Verify before relying on it". Veltra Media has no premises here.
 import { areaPage } from "../area-page.js";
+import { icon } from "../site.js";
 
 // "AI receptionist in Hartlepool": the .t-chat phone and checklist in assets/styles.css.
 const chat = `<div class="t-chat">
@@ -14,6 +15,28 @@ const chat = `<div class="t-chat">
           <div class="t-needs"><h3>What it needs from you</h3><p>Three things, written once and changed whenever you like:</p>
             <ol><li>The parts of town and postcodes you cover, such as TS24, TS25 and TS26</li><li>Your prices, or how you price a job</li><li>When a call should come straight to you</li></ol></div>
         </div>`;
+
+// "Local SEO in Hartlepool": .rl-cards with a .card-icon each (.l-icons in assets/styles.css).
+const localSeo = [
+  {
+    icon: "pin",
+    title: "Service areas that say Hartlepool",
+    text: "With no shop, set your Google Business Profile up as a service-area business: the address stays hidden and you list the parts of town you cover, such as the Headland and Seaton Carew.",
+  },
+  {
+    icon: "search",
+    title: "Found in Maps nearby",
+    text: 'Google measures distance from the searcher. Someone at the Marina typing <span class="rl-quote">“electrician near me”</span> sees nearby firms that clearly cover that part of town.',
+  },
+  {
+    icon: "star",
+    title: "Reviews from real jobs",
+    text: "Ask every customer, not only the happy ones, and reply to each review. Google counts reviews towards prominence, and forbids offering anything in return.",
+  },
+];
+const localSeoCards = `<ul class="rl-cards l-icons">${localSeo
+  .map((item) => `<li><span class="card-icon" aria-hidden="true">${icon(item.icon)}</span><h3>${item.title}</h3><p>${item.text}</p></li>`)
+  .join("")}</ul>`;
 
 export default areaPage({
   path: "/web-design-hartlepool",
@@ -64,7 +87,7 @@ export default areaPage({
           <li>“Tees Valley” rather than “Teesside” whenever you describe a wider area you work in.</li>
           <li>A Google Business Profile whose service areas, name and phone number match the website exactly.</li>
         </ul>`,
-        `What goes into each build is set out on <a href="/web-design-middlesbrough">our main web design page</a>. For SEO in Hartlepool, <a href="/local-seo-middlesbrough">our local SEO service</a> and <a href="/google-business-profile">Google Business Profile setup and optimisation</a> work on how often you appear in Search and Maps. If the phone rings while you are up a ladder, <a href="/ai-receptionist-middlesbrough">an AI receptionist can take the call and the details</a>, and <a href="/crm-booking-automation">follow-up automation for quotes and bookings</a> chases the ones that go quiet.`,
+        `What goes into each build is set out on <a href="/web-design-middlesbrough">our main web design page</a>. For SEO in Hartlepool, <a href="/local-seo-middlesbrough">local SEO for Hartlepool businesses</a> and <a href="/google-business-profile">Google Business Profile setup and optimisation</a> work on how often you appear in Search and Maps. If the phone rings while you are up a ladder, <a href="/ai-receptionist-middlesbrough">an AI receptionist can take the call and the details</a>, and <a href="/crm-booking-automation">follow-up automation for quotes and bookings</a> chases the ones that go quiet.`,
       ],
     },
     {
@@ -83,6 +106,16 @@ export default areaPage({
       body: [
         "We have no office in Hartlepool and do not claim one. Veltra Media is based in Middlesbrough. Hartlepool projects run online: a first call, a written scope at a fixed price, drafts for you to check, then launch.",
         `Prices are published, not hidden behind a call: <a href="/pricing">our website and SEO prices</a>. For a second opinion on the site you already have, <a href="/free-website-audit">get a free audit of your website</a>.`,
+      ],
+    },
+    {
+      eyebrow: "Search and Maps",
+      heading: "Local SEO in Hartlepool",
+      band: "band-light",
+      body: [
+        "Local SEO decides whether a Hartlepool business turns up when someone nearby searches Google or Google Maps. For most firms here, three things matter.",
+        localSeoCards,
+        `We set up all three through <a href="/local-seo-middlesbrough">our local SEO service</a>; if only the profile needs work, <a href="/google-business-profile">our Google Business Profile setup</a> covers it.`,
       ],
     },
   ],

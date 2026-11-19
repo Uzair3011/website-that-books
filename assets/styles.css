@@ -7194,3 +7194,12 @@ svg.icon {
 .t-strip li,.t-strip li + li{padding:0;border-left:0}
 .t-msg{max-width:90%}
 }
+
+/* ───────────────────────── Town local SEO sections (l-) ─────────────────────────
+   The "Local SEO in [town]" section of the town pages, each with its own
+   design built from existing blocks: Hartlepool's .rl-cards with a .card-icon
+   each (.l-icons), and Stockton's .x-dec rows. Redcar's is plain reading copy. */
+.rl-cards.l-icons li::before{display:none}
+.l-icons h3{margin:0 0 8px;font-size:19px;line-height:1.3;color:#071313}
+.l-icons p{margin:0;font-size:16px;line-height:1.6;color:#1d2826}
+.x-dec + .rl-prose{margin-top:28px}
