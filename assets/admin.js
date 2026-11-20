@@ -828,7 +828,11 @@
       body: JSON.stringify(body),
     });
     const result = await response.json().catch(() => ({}));
-    if (!response.ok || !result.ok) throw new Error(result.message || "That didn’t work. Please try again.");
+    if (!response.ok || !result.ok) {
+      const error = new Error(result.message || "That didn’t work. Please try again.");
+      error.code = result.code;
+      throw error;
+    }
     if (result.project) {
       state.projects.set(result.project.id, result.project);
       renderProjects();
@@ -864,7 +868,16 @@
         button.disabled = true;
         status.textContent = "Sending…";
         try {
-          await run();
+          try {
+            await run();
+          } catch (error) {
+            // The link didn't load for us. Say why, and only send if the admin is sure.
+            if (error.code !== "link_unreachable") throw error;
+            status.textContent = "";
+            if (!confirm(`${error.message}\n\nSend the email anyway?`)) return;
+            status.textContent = "Sending…";
+            await run({ skipLinkCheck: true });
+          }
           status.textContent = "Sent";
           toast("Email sent to the client.");
         } catch (error) {
@@ -1025,9 +1038,10 @@
           el("summary", { text: project.draft_sent_at ? "Send the draft again" : "Send the draft for review" }),
           labelled("draft-url", "Draft link", draftUrl),
           labelled("draft-note", "Note", draftNote),
+          el("p", { class: "muted small", text: "We open the link first and warn you if it doesn’t load or asks for a login." }),
           sendButton(
             "Email the draft",
-            () => journey("draft", { projectId: project.id, draftUrl: draftUrl.value, note: draftNote.value }),
+            (extra = {}) => journey("draft", { projectId: project.id, draftUrl: draftUrl.value, note: draftNote.value, ...extra }),
           ),
         ),
       project.stage !== "cancelled" &&
@@ -1044,8 +1058,9 @@
           reviewHint,
           sendButton(
             "Mark live and email the handover",
-            () =>
+            (extra = {}) =>
               journey("live", {
+                ...extra,
                 projectId: project.id,
                 liveUrl: liveUrl.value,
                 domain: domain.value,

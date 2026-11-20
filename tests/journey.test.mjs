@@ -14,6 +14,7 @@ import { validateOnboarding } from "../assets/onboarding-validation.js";
 import { createAvailabilityHandler } from "../api/availability.js";
 import { createCheckoutStatusHandler } from "../api/checkout-status.js";
 import {
+  checkLink,
   createJourneyHandler,
   daytime,
   publicProject,
@@ -139,6 +140,7 @@ function fakeDeps(project = baseProject(), patch = {}) {
     settings: () => ({ mode: "live" }),
     reviewUrl: () => "https://g.page/r/review",
     quietHours: () => true,
+    checkLink: async (href) => (href.includes("broken") ? "That link doesn’t open." : null),
     now: () => NOW,
     ...patch,
   };
@@ -298,6 +300,17 @@ test("dashboard actions need the signed-in lead admin", async () => {
   const http = response();
   await handler(post("draft", { projectId: PROJECT_ID, draftUrl: "http://draft.test" }, auth), http);
   assert.equal(http.statusCode, 422);
+
+  // A link that doesn't load is caught before anything is emailed, unless the admin insists.
+  const broken = response();
+  await handler(post("draft", { projectId: PROJECT_ID, draftUrl: "https://broken.test" }, auth), broken);
+  assert.equal(broken.statusCode, 422);
+  assert.equal(broken.body.code, "link_unreachable");
+  assert.equal(sent.length, 0);
+  const forced = response();
+  await handler(post("draft", { projectId: PROJECT_ID, draftUrl: "https://broken.test", skipLinkCheck: true }, auth), forced);
+  assert.equal(forced.statusCode, 200);
+  sent.length = 0;
 
   const draft = response();
   await handler(post("draft", { projectId: PROJECT_ID, draftUrl: "https://draft.test/x" }, auth), draft);
@@ -467,4 +480,18 @@ test("the What happens next page gets the form link once the project exists", as
 test("publicProject shows file names without the upload timestamp", () => {
   const view = publicProject(baseProject({ files: [{ path: `${PROJECT_ID}/photos/1795-van.jpg`, kind: "photos" }] }));
   assert.equal(view.files[0].name, "van.jpg");
+});
+
+test("the link check names the problem a client would hit", async () => {
+  assert.match(await checkLink("https://draft.example.invalid/preview"), /doesn’t open/);
+  const server = (await import("node:http")).createServer((req, res) => {
+    res.statusCode = req.url === "/ok" ? 200 : req.url === "/locked" ? 401 : 404;
+    res.end();
+  });
+  await new Promise((resolve) => server.listen(0, resolve));
+  const base = `http://localhost:${server.address().port}`;
+  assert.equal(await checkLink(`${base}/ok`), null);
+  assert.match(await checkLink(`${base}/locked`), /asks for a login/);
+  assert.match(await checkLink(`${base}/missing`), /404/);
+  server.close();
 });

@@ -176,6 +176,26 @@ const httpsUrl = (value) => {
     return null;
   }
 };
+/**
+ * Opens a link the way the client will, so a draft or live address that doesn't load is caught
+ * before it's emailed. Returns a plain-English problem, or null when the page loads.
+ */
+export async function checkLink(href) {
+  try {
+    const response = await fetch(href, {
+      redirect: "follow",
+      signal: AbortSignal.timeout(10000),
+      headers: { "User-Agent": "VeltraMedia-link-check" },
+    });
+    if (response.status === 401 || response.status === 403)
+      return `That link asks for a login (it returned ${response.status}), so the client won’t be able to see it. On a Vercel preview, turn off Deployment Protection or use the project’s public address.`;
+    if (response.status >= 400) return `That link doesn’t load: it returned an error (${response.status}).`;
+    return null;
+  } catch {
+    return "That link doesn’t open: the address doesn’t exist or didn’t answer.";
+  }
+}
+
 const text = (value, max) => (typeof value === "string" ? value.trim().slice(0, max) : "");
 
 function defaultDeps() {
@@ -201,6 +221,7 @@ function defaultDeps() {
     adminAddress,
     settings: paymentSettings,
     reviewUrl: () => httpsUrl(process.env.GOOGLE_REVIEW_URL),
+    checkLink,
     // Local testing only: JOURNEY_QUIET_HOURS=off sends reminders at night. Ignored on Vercel.
     quietHours: () => Boolean(process.env.VERCEL) || process.env.JOURNEY_QUIET_HOURS !== "off",
     now: Date.now,
@@ -351,6 +372,8 @@ export function createJourneyHandler(overrides = {}) {
       const draftUrl = httpsUrl(body.draftUrl);
       if (!draftUrl) return res.status(422).json({ ok: false, message: "Please paste the draft’s https:// link." });
       if (!deps.emailReady()) return res.status(503).json({ ok: false, message: "Email isn’t configured." });
+      const draftProblem = body.skipLinkCheck === true ? null : await deps.checkLink(draftUrl);
+      if (draftProblem) return res.status(422).json({ ok: false, code: "link_unreachable", message: draftProblem });
       const saved = await deps.update(project.id, {
         draft_url: draftUrl,
         ...(["awaiting_details", "details_received"].includes(project.stage) && { stage: "draft_ready" }),
@@ -365,6 +388,8 @@ export function createJourneyHandler(overrides = {}) {
       const liveUrl = body.liveUrl ? httpsUrl(body.liveUrl) : null;
       if (body.liveUrl && !liveUrl) return res.status(422).json({ ok: false, message: "Please use the full https:// address." });
       if (!deps.emailReady()) return res.status(503).json({ ok: false, message: "Email isn’t configured." });
+      const liveProblem = liveUrl && body.skipLinkCheck !== true ? await deps.checkLink(liveUrl) : null;
+      if (liveProblem) return res.status(422).json({ ok: false, code: "link_unreachable", message: liveProblem });
       const handover = {
         liveUrl,
         domain: text(body.domain, 2000),
