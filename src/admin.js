@@ -92,6 +92,24 @@ export function renderAdminPage(config = adminConfig()) {
         </div>
         <p class="footnote" id="footnote"></p>
 
+        <section class="payments-panel" aria-labelledby="projects-title">
+          <div class="panel-head">
+            <div>
+              <h2 id="projects-title">Client projects</h2>
+              <p class="muted">One per paid order. Open a project to see the onboarding form, send the draft or hand over. Follows the Live/Test switch under Payments.</p>
+            </div>
+          </div>
+          <div class="table-card">
+            <table class="leads payments projects">
+              <thead>
+                <tr><th scope="col">Ordered</th><th scope="col">Client</th><th scope="col">Package</th><th scope="col">Stage</th><th scope="col">Form</th><th scope="col">Go-live target</th></tr>
+              </thead>
+              <tbody id="project-rows"></tbody>
+            </table>
+            <p class="empty" id="projects-empty">Loading projects…</p>
+          </div>
+        </section>
+
         <section class="payments-panel" aria-labelledby="payments-title">
           <div class="panel-head">
             <div>

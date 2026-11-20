@@ -130,5 +130,8 @@
       ]
     }
   ],
-  "crons": [{ "path": "/api/keepalive", "schedule": "17 6 * * *" }]
+  "crons": [
+    { "path": "/api/keepalive", "schedule": "17 6 * * *" },
+    { "path": "/api/journey", "schedule": "23 9 * * *" }
+  ]
 }

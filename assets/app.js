@@ -465,10 +465,38 @@ if (form) {
     if (event.target.name === "start") booking.start = event.target.value;
     $("#slot-error").textContent = "";
   });
+  // /book-a-call: a kickoff or help call, chosen above the calendar (and from ?type= in links).
+  const meetings = form.hasAttribute("data-meetings");
+  const meetingName = () =>
+    form.querySelector('[name="meetingType"]:checked')?.nextElementSibling.querySelector("b").textContent || "call";
+  if (meetings) {
+    const params = new URLSearchParams(location.search);
+    const wanted = form.querySelector(`[name="meetingType"][value="${CSS.escape(params.get("type") || "")}"]`);
+    if (wanted) wanted.checked = true;
+    const ref = (params.get("ref") || "").toUpperCase();
+    if (/^[0-9A-F]{8}$/.test(ref)) $("#reference").value = ref;
+    form.querySelectorAll('[name="meetingType"]').forEach((input) =>
+      input.addEventListener("change", () => {
+        booking.start = "";
+        const url = new URL(location.href);
+        url.searchParams.set("type", input.value);
+        history.replaceState(null, "", url);
+        loadAvailability();
+      }),
+    );
+  }
   function setBookingMode(enabled) {
     booking.enabled = enabled;
     picker.hidden = !enabled;
-    [heading.textContent, intro.textContent, submitLabel.textContent] = enabled
+    [heading.textContent, intro.textContent, submitLabel.textContent] = meetings
+      ? [
+          `Book your ${meetingName().toLowerCase()}`,
+          enabled
+            ? "Pick a day and time, then add your details. You’ll get an email with the Google Meet link straight away."
+            : "There are no times to book online right now. Send your details and we’ll message you with a time, or WhatsApp us.",
+          enabled ? "Book my call" : "Ask for a call",
+        ]
+      : enabled
       ? [
           "Book a call instead.",
           "Pick a time that suits you and tell us a little about your business. You’ll get a calendar invitation straight away, and we’ll bring the audit findings to the call.",
@@ -486,7 +514,8 @@ if (form) {
       return null;
     }
     try {
-      const response = await fetch("/api/availability", {
+      const type = meetings ? form.querySelector('[name="meetingType"]:checked')?.value : "";
+      const response = await fetch(`/api/availability${type ? `?type=${encodeURIComponent(type)}` : ""}`, {
         headers: { Accept: "application/json" },
         signal: AbortSignal.timeout(10000),
       });
@@ -494,6 +523,7 @@ if (form) {
       if (!response.ok || result.ok !== true || !Array.isArray(result.slots))
         throw new Error();
       booking.slots = result.slots;
+      booking.duration = result.duration;
       $("#slot-legend").textContent =
         `Choose a time for your ${result.duration}-minute call`;
       $("#slot-timezone").textContent =
@@ -561,6 +591,11 @@ if (form) {
         body: JSON.stringify({
           ...data,
           ...(bookingMode && { start: booking.start, bookingKey: booking.key }),
+          ...(meetings && {
+            meetingType: raw.meetingType,
+            reference: raw.reference || "",
+            ...(!bookingMode && { service: "Not sure yet" }),
+          }),
           page: location.pathname,
           fax: raw.fax || "",
         }),
@@ -595,7 +630,9 @@ if (form) {
         return;
       }
       setMessage(
-        form.dataset.booking === "off"
+        meetings
+          ? "Thanks, we’ve got your request. We’ll message you with a time for your call."
+          : form.dataset.booking === "off"
           ? "Your request has been delivered. A real person will reply with your website plan using the details you shared."
           : "Your request has been delivered. We’ll follow up using the details you shared to arrange your strategy call. A calendar time is not reserved yet.",
         "success",
@@ -616,9 +653,9 @@ if (form) {
       submit.disabled = false;
       form.removeAttribute("aria-busy");
       if (!form.hidden)
-        submitLabel.textContent = booking.enabled
-          ? "Confirm my call"
-          : inquiryCopy[2];
+        submitLabel.textContent = meetings
+          ? booking.enabled ? "Book my call" : "Ask for a call"
+          : booking.enabled ? "Confirm my call" : inquiryCopy[2];
     }
   });
 }

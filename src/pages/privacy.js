@@ -11,7 +11,7 @@ const body = `      <section class="hero">
         <div class="container narrow">
           <p class="eyebrow">Privacy</p>
           <h1>Privacy policy</h1>
-          <p class="lede"><strong>Your information, handled with care.</strong> Last updated 30 September 2026. This page explains the information used by the Veltra Media marketing website: its audit and enquiry forms, strategy-call booking, the chat assistant and the AI voice assistant.</p>
+          <p class="lede"><strong>Your information, handled with care.</strong> Last updated 19 November 2026. This page explains the information used by the Veltra Media website: its audit and enquiry forms, call booking, online payments, the client onboarding form, the chat assistant and the AI voice assistant.</p>
         </div>
       </section>
 
@@ -38,7 +38,13 @@ ${
 
 `
     : ""
-}            <h2>Website chat assistant</h2>
+}            <h2 id="onboarding">Client onboarding form</h2>
+            <p>After you buy a service, we ask you to fill in an onboarding form so we can build it. Depending on the service, it asks for your business and contact details, your logo and photos of your work, your services, the areas you cover, your opening hours, reviews you already have, access to your current website, domain or Google Business Profile, the answers and prices your AI receptionist may give, the mobile number calls should be forwarded to, and the services, times and days you take bookings.</p>
+            <p>We use this only to build and run the service you bought, which is performing our contract with you. Your answers and files are stored in our private Supabase database and file storage in the United States. Files are never public, and only the Veltra Media team can open them. Any password you give is encrypted before it is stored, and we never send passwords by email; where possible we ask you to add us as a user instead. When a form arrives we email ourselves a copy of the answers, without passwords, with download links that expire after seven days.</p>
+            <p>Please only send photos and reviews you have the right to share, and avoid photos in which your customers can be identified. We keep onboarding details while we work together, then business records for as long as the law requires. Ask us at any time to see, correct or delete what you sent, and we will remove logins and files we no longer need once your project is handed over.</p>
+            <p>After you buy, we also send you service emails about your order: a confirmation with your next steps, one reminder if the form is not filled in after a day, a note when it arrives, a link to review your draft, your handover details, and a check-in a week after launch, which asks whether you would leave a review. These are part of delivering your order, not marketing, and you can ask us to stop the check-in at any time.</p>
+
+            <h2>Website chat assistant</h2>
             <p>The chat assistant on this website is an AI that answers from the content of our website. What you type is sent to Google's Gemini API to generate replies; under Google's terms for its free service tier, Google may use those messages to improve its products, and they may be reviewed by people. When Google's service is busy, messages are instead sent to Groq, Inc. in the United States to generate the reply. Please do not share sensitive personal information in the chat. If you give your contact details in the chat and agree to be contacted, they are saved to our lead database, with the conversation, in the same way as a form enquiry.</p>
 
             <h2>AI voice assistant</h2>
@@ -47,14 +53,14 @@ ${
             <p>If you give your details and agree to a call back, the assistant saves your name, phone number, email address if you give one, business name, the service you need and a short summary to our lead database, in the same way as a form enquiry. The main phone number on this site is separate and always reaches a person, not the AI.</p>
 
             <h2>Browser storage and analytics</h2>
-            <p>This site stores your privacy choice in your browser. Form entries are not saved to browser storage. See the <a href="/cookie-policy">cookie policy</a> for detail.</p>
+            <p>This site stores your privacy choice in your browser. Enquiry form entries are not saved to browser storage. The client onboarding form keeps an unsent draft of your answers (never your password) on your own device, so you can finish it later; it is deleted when you send the form. See the <a href="/cookie-policy">cookie policy</a> for detail.</p>
             <p>If you allow analytics in the privacy banner, we use Vercel Web Analytics to understand aggregate traffic, such as which pages are visited. It does not use cookies and does not identify individual visitors, and it is not loaded unless you allow it. You can change your choice at any time with the Cookie preferences link at the bottom of every page. Where Google Search Console is connected, it is used to understand search performance. Neither is used to build advertising profiles. No advertising pixels or third-party advertising trackers are installed. Your host may retain operational access logs.</p>
 
             <h2>Our legal reasons for using your information</h2>
             <p>UK data protection law requires a lawful basis for each use of personal information. Ours are:</p>
             <ul>
               <li><strong>Replying to an enquiry, a chat, an AI call or a booking</strong> &mdash; taking steps you have asked for before a possible contract, and our legitimate interest in responding to people who contact us.</li>
-              <li><strong>Delivering work for clients</strong> &mdash; performing <a href="/terms">our contract with you</a>.</li>
+              <li><strong>Delivering work for clients</strong>, including the onboarding form and order emails &mdash; performing <a href="/terms">our contract with you</a>.</li>
               <li><strong>Analytics</strong> &mdash; your consent, given in the privacy banner. You can withdraw it at any time with the Cookie preferences link, and it does not affect anything before you withdrew it.</li>
               <li><strong>Security and access logs</strong> &mdash; our legitimate interest in keeping the website safe and working.</li>
               <li><strong>Invoices and business records</strong> &mdash; our legal obligations, such as tax record-keeping.</li>

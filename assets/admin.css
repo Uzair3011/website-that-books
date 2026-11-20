@@ -807,3 +807,42 @@ textarea:focus-visible {
 .payment-partially_refunded {
   background: var(--amber);
 }
+
+/* ── Client projects ────────────────────────────────── */
+.projects tbody tr {
+  cursor: pointer;
+}
+.stage-awaiting_details {
+  background: var(--amber);
+}
+.stage-details_received {
+  background: var(--mint);
+}
+.stage-draft_ready {
+  background: var(--lavender);
+}
+.stage-live {
+  background: var(--lime);
+}
+.stage-cancelled {
+  background: var(--line-soft);
+}
+.file-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 18px;
+  overflow-wrap: anywhere;
+}
+.file-list:empty {
+  display: none;
+}
+.drawer-body details.block > summary {
+  padding: 10px 0;
+  font-size: 14px;
+  color: var(--ink, #071313);
+}
+.drawer-body details.block[open] {
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line-soft);
+}

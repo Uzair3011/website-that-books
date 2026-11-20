@@ -10,6 +10,7 @@ import checkoutStatus from "../api/checkout-status.js";
 import { handleStripeWebhook } from "../api/stripe-webhook.js";
 import voice from "../api/voice.js";
 import inquiry from "../api/inquiry.js";
+import journey from "../api/journey.js";
 import leads from "../api/leads.js";
 import status from "../api/status.js";
 import { renderConfigScript } from "../lib/public-config.js";
@@ -77,11 +78,12 @@ const server = createServer(async (req, res) => {
       "/api/chat": chat,
       "/api/voice": voice,
       "/api/checkout": checkout,
+      "/api/journey": journey,
     }[pathname];
     if (handler) {
       // AI-agent leads carry call transcripts, so they get more room than the forms.
       const limit =
-        { "/api/leads": 256 * 1024, "/api/chat": 32 * 1024 }[pathname] || 8192;
+        { "/api/leads": 256 * 1024, "/api/chat": 32 * 1024, "/api/journey": 96 * 1024 }[pathname] || 8192;
       let bytes = 0;
       const chunks = [];
       for await (const chunk of req) {

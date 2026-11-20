@@ -107,6 +107,8 @@
     returnFocus: null,
     payments: new Map(),
     paymentMode: "live",
+    projects: new Map(),
+    openKind: "lead",
   };
   const baseTitle = document.title;
 
@@ -185,6 +187,7 @@
     state.leads = new Map(data.map((lead) => [lead.id, lead]));
     render();
     loadPayments();
+    loadProjects();
   }
 
   // ── Payments ────────────────────────────────────────────────────────────
@@ -251,6 +254,7 @@
             onclick: () => {
               state.paymentMode = value;
               renderPayments();
+              renderProjects();
             },
           },
           label,
@@ -332,6 +336,18 @@
           renderPayments();
         },
       )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "client_projects" },
+        (change) => {
+          if (change.eventType === "DELETE") state.projects.delete(change.old.id);
+          else state.projects.set(change.new.id, change.new);
+          renderProjects();
+          // Don't redraw an open project mid-typing; only refresh it if nothing is focused inside.
+          if (state.openKind === "project" && state.openId === change.new?.id && !drawer.contains(document.activeElement))
+            renderDrawer();
+        },
+      )
       // The socket joins (SUBSCRIBED) a moment before the database listener is attached, and
       // only this message confirms changes will flow. Re-reading at that point also picks up
       // anything saved in the gap, whether on first load or after a reconnect.
@@ -364,6 +380,7 @@
     state.channel = null;
     state.leads = new Map();
     state.payments = new Map();
+    state.projects = new Map();
     closeDrawer();
   }
 
@@ -693,6 +710,390 @@
     });
   }, 30000);
 
+
+  // ── Client projects ─────────────────────────────────────────────────────
+  // One per paid order. The dashboard reads them directly (row-level security); everything that
+  // sends an email or touches files goes through /api/journey with this session's token.
+  const STAGES = {
+    awaiting_details: "Waiting for details",
+    details_received: "Building",
+    draft_ready: "Draft sent",
+    live: "Live",
+    cancelled: "Cancelled",
+  };
+  const ANSWERS = [
+    ["business", "Business name"],
+    ["contactName", "Contact name"],
+    ["email", "Email"],
+    ["phone", "Phone"],
+    ["publicContact", "Show customers"],
+    ["services", "Services"],
+    ["towns", "Towns covered"],
+    ["hours", "Opening hours"],
+    ["reviews", "Existing reviews"],
+    ["hasWebsite", "Has website/domain"],
+    ["websiteAddress", "Website"],
+    ["domainCompany", "Domain company"],
+    ["loginEmail", "Login email"],
+    ["accessNotes", "Access notes"],
+    ["gbpHas", "Has Google profile"],
+    ["gbpLink", "Profile link/name"],
+    ["gbpManagerAdded", "Added us as manager"],
+    ["gbpNotes", "Profile notes"],
+    ["aiFaqs", "AI: questions and answers"],
+    ["aiPrices", "AI: prices it may quote"],
+    ["aiHandover", "AI: pass straight on"],
+    ["aiForwardNumber", "AI: forward calls to"],
+    ["crmGap", "Gap between jobs"],
+    ["crmNotes", "Booking notes"],
+    ["extra", "Anything else"],
+  ];
+  const DAY_NAMES = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday" };
+  const EMAILS = [
+    ["welcome_sent_at", "Welcome"],
+    ["reminder_sent_at", "24-hour reminder"],
+    ["received_sent_at", "Form received"],
+    ["draft_sent_at", "Draft ready"],
+    ["live_sent_at", "Go-live handover"],
+    ["checkin_sent_at", "7-day check-in"],
+  ];
+  const dateOnly = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short" });
+
+  async function loadProjects() {
+    const { data, error } = await db
+      .from("client_projects")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(LIMIT);
+    if (error) {
+      $("#projects-empty").textContent = "Couldn’t load client projects.";
+      return;
+    }
+    state.projects = new Map(data.map((project) => [project.id, project]));
+    renderProjects();
+  }
+
+  function renderProjects() {
+    const rows = [...state.projects.values()].filter(
+      (p) => p.livemode === (state.paymentMode === "live"),
+    );
+    $("#project-rows").replaceChildren(
+      ...rows.map((project) => {
+        const row = el(
+          "tr",
+          {
+            "data-id": project.id,
+            tabindex: "0",
+            "aria-label": `Open project for ${project.business_name || project.customer_name || project.customer_email}`,
+            onclick: () => openDrawer(project.id, row, "project"),
+            onkeydown: (event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                openDrawer(project.id, row, "project");
+              }
+            },
+          },
+          el("td", { class: "c-time", title: dateTime.format(new Date(project.created_at)), text: ago(project.created_at) }),
+          el(
+            "td",
+            { class: "c-name" },
+            el("strong", { text: project.business_name || project.customer_name || "–" }),
+            el("div", { class: "muted small", text: project.customer_email }),
+          ),
+          el("td", { class: "c-service", text: `${project.package_name} · ${project.reference}` }),
+          el("td", {}, el("span", { class: `badge stage-${project.stage}`, text: STAGES[project.stage] || project.stage })),
+          el("td", {
+            text: project.onboarding_submitted_at
+              ? `Received ${dateOnly.format(new Date(project.onboarding_submitted_at))}`
+              : project.reminder_sent_at
+                ? "Waiting (reminded)"
+                : "Waiting",
+          }),
+          el("td", { text: project.go_live_target ? dateOnly.format(new Date(`${project.go_live_target}T12:00:00Z`)) : "–" }),
+        );
+        return row;
+      }),
+    );
+    $("#projects-empty").hidden = rows.length > 0;
+    $("#projects-empty").textContent = `No ${state.paymentMode} client projects yet. They appear when an order is paid.`;
+  }
+
+  async function journey(action, body) {
+    const { data } = await db.auth.getSession();
+    const token = data.session?.access_token;
+    if (!token) throw new Error("Please sign in again.");
+    const response = await fetch(`/api/journey?action=${action}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify(body),
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.ok) throw new Error(result.message || "That didn’t work. Please try again.");
+    if (result.project) {
+      state.projects.set(result.project.id, result.project);
+      renderProjects();
+    }
+    return result;
+  }
+
+  function labelled(id, label, control, hint) {
+    control.id = id;
+    return el(
+      "div",
+      { class: "block" },
+      el("label", { for: id, text: label }),
+      hint && el("p", { class: "muted small", text: hint }),
+      control,
+    );
+  }
+  const input = (props) => el("input", { type: "text", ...props });
+  const textarea = (props, value = "") => {
+    const node = el("textarea", { rows: "3", ...props });
+    node.value = value;
+    return node;
+  };
+
+  function sendButton(label, run, confirmText) {
+    const status = el("span", { class: "muted small", role: "status" });
+    const button = el("button", {
+      class: "a-btn primary",
+      type: "button",
+      text: label,
+      onclick: async () => {
+        if (confirmText && !confirm(confirmText)) return;
+        button.disabled = true;
+        status.textContent = "Sending…";
+        try {
+          await run();
+          status.textContent = "Sent";
+          toast("Email sent to the client.");
+        } catch (error) {
+          status.textContent = "";
+          toast(error.message, "error");
+        } finally {
+          button.disabled = false;
+        }
+      },
+    });
+    return el("div", { class: "row" }, button, status);
+  }
+
+  function renderProjectDrawer() {
+    const project = state.projects.get(state.openId);
+    if (!project) return closeDrawer();
+    const answers = project.onboarding || {};
+    const phone = answers.phone;
+    const tel = telUrl(phone);
+    $("#drawer-kicker").replaceChildren(
+      el("span", { class: `badge stage-${project.stage}`, text: STAGES[project.stage] || project.stage }),
+      el("span", { text: ` ${project.package_name} · ref ${project.reference}${project.livemode ? "" : " · TEST"}` }),
+    );
+    $("#drawer-title").textContent = answers.business || project.business_name || project.customer_name || project.customer_email;
+
+    const contact = el(
+      "div",
+      { class: "actions" },
+      el("a", { class: "a-btn primary", href: `mailto:${project.customer_email}`, text: "Email" }),
+      tel && el("a", { class: "a-btn", href: tel, text: "Call" }),
+      tel && el("a", { class: "a-btn", href: `https://wa.me/${phone.slice(1)}`, target: "_blank", rel: "noopener noreferrer", text: "WhatsApp" }),
+      el("a", { class: "a-btn", href: `/onboarding?t=${encodeURIComponent(project.token)}`, target: "_blank", rel: "noopener", text: "Their form" }),
+    );
+
+    const facts = el(
+      "dl",
+      { class: "facts" },
+      field("Customer", project.customer_name),
+      field("Email", project.customer_email),
+      field("Ordered", dateTime.format(new Date(project.created_at))),
+      field("Form", project.onboarding_submitted_at ? dateTime.format(new Date(project.onboarding_submitted_at)) : "Not yet"),
+      field("Go-live target", project.go_live_target ? dateOnly.format(new Date(`${project.go_live_target}T12:00:00Z`)) : null),
+      project.draft_url && field("Draft", el("a", { href: project.draft_url, target: "_blank", rel: "noopener", text: project.draft_url })),
+      project.live_url && field("Live", el("a", { href: project.live_url, target: "_blank", rel: "noopener", text: project.live_url })),
+    );
+
+    const emails = el(
+      "dl",
+      { class: "facts" },
+      ...EMAILS.map(([column, label]) =>
+        field(label, project[column] ? dateTime.format(new Date(project[column])) : "Not sent"),
+      ),
+    );
+
+    // Onboarding answers, as the client typed them (textContent only).
+    const answerRows = ANSWERS.filter(([key]) => answers[key] !== undefined && answers[key] !== "").map(([key, label]) =>
+      field(label, el("span", { class: "prewrap", text: typeof answers[key] === "boolean" ? (answers[key] ? "Yes" : "No") : String(answers[key]) })),
+    );
+    if (answers.crmServices?.length)
+      answerRows.push(field("Services and times", el("span", { class: "prewrap", text: answers.crmServices.map((s) => `${s.name}: ${s.duration}`).join("\n") })));
+    if (answers.crmDays && Object.keys(answers.crmDays).length)
+      answerRows.push(
+        field(
+          "Booking days",
+          el("span", {
+            class: "prewrap",
+            text: Object.keys(DAY_NAMES)
+              .filter((day) => answers.crmDays[day])
+              .map((day) => `${DAY_NAMES[day]}: ${answers.crmDays[day].from} to ${answers.crmDays[day].to}`)
+              .join("\n"),
+          }),
+        ),
+      );
+    if (answers.loginPasswordSealed) {
+      const out = el("span", { class: "prewrap", text: "Encrypted" });
+      const reveal = el("button", {
+        class: "a-btn",
+        type: "button",
+        text: "Show password",
+        onclick: async () => {
+          try {
+            const { password } = await journey("reveal", { projectId: project.id });
+            out.textContent = password || "(none)";
+            reveal.remove();
+          } catch (error) {
+            toast(error.message, "error");
+          }
+        },
+      });
+      answerRows.push(field("Password", el("span", { class: "row" }, out, reveal)));
+    }
+
+    const fileList = el("ul", { class: "file-list" });
+    const loadFiles = el("button", {
+      class: "a-btn",
+      type: "button",
+      text: `Open files (${(project.files || []).length})`,
+      onclick: async () => {
+        loadFiles.disabled = true;
+        try {
+          const { files } = await journey("files", { projectId: project.id });
+          fileList.replaceChildren(
+            ...(files.length
+              ? files.map((file) =>
+                  el("li", {}, el("a", { href: file.url, target: "_blank", rel: "noopener", text: file.path.split("/").pop() }), ` (${file.kind})`),
+                )
+              : [el("li", { class: "muted", text: "No files uploaded." })]),
+          );
+        } catch (error) {
+          toast(error.message, "error");
+        } finally {
+          loadFiles.disabled = false;
+        }
+      },
+    });
+
+    // Send the draft for review.
+    const draftUrl = input({ type: "url", placeholder: "https://…", value: project.draft_url || "" });
+    const draftNote = textarea({ placeholder: "Optional note for the client" });
+    // Go live and hand over. Running costs and ownership are prefilled from the package.
+    const liveUrl = input({ type: "url", placeholder: "https://www.theirbusiness.co.uk", value: project.live_url || project.handover?.liveUrl || "" });
+    const domain = textarea({ placeholder: "e.g. yourbusiness.co.uk, registered with IONOS in your name. Renews 3 March each year." }, project.handover?.domain || "");
+    const access = textarea({ placeholder: "Which logins they have and where. No passwords: share those on a call or WhatsApp." }, project.handover?.access || "");
+    const ownership = textarea({ rows: "3" }, project.handover?.ownership || "");
+    const costs = textarea({ rows: "4", placeholder: "One cost per line" }, project.handover?.runningCosts || "");
+    const liveNote = textarea({ placeholder: "Optional note for the client" }, project.handover?.note || "");
+    const reviewHint = el("p", { class: "muted small" });
+    if (!project.handover) {
+      journey("defaults", { projectId: project.id })
+        .then((defaults) => {
+          if (!ownership.value) ownership.value = defaults.ownership;
+          if (!costs.value) costs.value = defaults.runningCosts;
+          reviewHint.textContent = defaults.reviewUrlSet
+            ? ""
+            : "GOOGLE_REVIEW_URL isn’t set, so the 7-day check-in will ask the client to reply for the review link.";
+        })
+        .catch(() => {});
+    }
+
+    const notes = textarea({ id: "project-notes", maxlength: "5000", rows: "4", placeholder: "Private notes about this project" }, project.notes || "");
+    const saved = el("span", { class: "muted small", role: "status" });
+
+    $("#drawer-body").replaceChildren(
+      contact,
+      facts,
+      el(
+        "details",
+        { class: "block", open: project.onboarding_submitted_at && !project.draft_sent_at ? true : null },
+        el("summary", { text: project.onboarding_submitted_at ? "Onboarding answers" : "Onboarding answers (not sent yet)" }),
+        answerRows.length ? el("dl", { class: "facts" }, ...answerRows) : el("p", { class: "muted", text: "The client hasn’t sent the form yet." }),
+        el("div", { class: "row" }, loadFiles),
+        fileList,
+      ),
+      project.stage !== "cancelled" &&
+        el(
+          "details",
+          { class: "block", open: project.stage === "details_received" ? true : null },
+          el("summary", { text: project.draft_sent_at ? "Send the draft again" : "Send the draft for review" }),
+          labelled("draft-url", "Draft link", draftUrl),
+          labelled("draft-note", "Note", draftNote),
+          sendButton(
+            "Email the draft",
+            () => journey("draft", { projectId: project.id, draftUrl: draftUrl.value, note: draftNote.value }),
+          ),
+        ),
+      project.stage !== "cancelled" &&
+        el(
+          "details",
+          { class: "block", open: project.stage === "draft_ready" ? true : null },
+          el("summary", { text: project.live_sent_at ? "Send the handover again" : "Go live and send the handover" }),
+          labelled("live-url", "Live address", liveUrl),
+          labelled("live-domain", "Domain", domain),
+          labelled("live-access", "Logins and access", access, "Never paste passwords here: the email isn’t the place for them."),
+          labelled("live-ownership", "What they own", ownership),
+          labelled("live-costs", "Running costs", costs, "Check these before sending. One per line."),
+          labelled("live-note", "Note", liveNote),
+          reviewHint,
+          sendButton(
+            "Mark live and email the handover",
+            () =>
+              journey("live", {
+                projectId: project.id,
+                liveUrl: liveUrl.value,
+                domain: domain.value,
+                access: access.value,
+                ownership: ownership.value,
+                runningCosts: costs.value,
+                note: liveNote.value,
+              }),
+            project.live_sent_at ? null : "Mark this project live and email the handover now? The 7-day check-in follows automatically.",
+          ),
+        ),
+      el(
+        "details",
+        { class: "block" },
+        el("summary", { text: "Emails" }),
+        emails,
+        project.stage !== "cancelled" &&
+          sendButton("Resend the welcome email", () => journey("resend", { projectId: project.id }), "Send the welcome email (with the form link) again?"),
+      ),
+      el(
+        "section",
+        { class: "block" },
+        el("label", { for: "project-notes", text: "Notes" }),
+        notes,
+        el(
+          "div",
+          { class: "row" },
+          el("button", {
+            class: "a-btn",
+            type: "button",
+            text: "Save notes",
+            onclick: async () => {
+              saved.textContent = "Saving…";
+              const { error } = await db.from("client_projects").update({ notes: notes.value }).eq("id", project.id);
+              if (error) {
+                saved.textContent = "";
+                return toast("Couldn’t save your notes.", "error");
+              }
+              project.notes = notes.value;
+              saved.textContent = "Saved";
+            },
+          }),
+          saved,
+        ),
+      ),
+    );
+  }
+
   // ── Lead drawer ─────────────────────────────────────────────────────────
   const drawer = $("#drawer");
   const backdrop = $("#drawer-backdrop");
@@ -707,6 +1108,7 @@
   }
 
   function renderDrawer() {
+    if (state.openKind === "project") return renderProjectDrawer();
     const lead = state.leads.get(state.openId);
     if (!lead) return closeDrawer();
     const details = lead.details || {};
@@ -856,8 +1258,9 @@
     );
   }
 
-  function openDrawer(id, from) {
+  function openDrawer(id, from, kind = "lead") {
     state.openId = id;
+    state.openKind = kind;
     state.returnFocus = from || document.activeElement;
     renderDrawer();
     drawer.hidden = false;

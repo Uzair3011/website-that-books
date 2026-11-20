@@ -237,6 +237,7 @@ export function footer() {
         <div class="footer-links">
           <a href="mailto:${SITE.email}">${icon("mail")}${SITE.email}</a>
           <a href="${SITE.whatsapp}" target="_blank" rel="noopener">${icon("whatsapp")}WhatsApp ${SITE.phoneLabel}</a>
+          <a href="/book-a-call">${icon("calendar")}Book a call (clients)</a>
         </div>
       </div>
     </div>

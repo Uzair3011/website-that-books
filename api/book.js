@@ -19,6 +19,7 @@ import {
 } from "../lib/http.js";
 import { leadsConfigured, saveLead } from "../lib/leads.js";
 import { availableSlots, bookingSettings } from "../lib/schedule.js";
+import { meetingType } from "../assets/journey.js";
 import {
   CONSENT_TEXT,
   PRIVACY_VERSION,
@@ -44,8 +45,10 @@ function extractMeetLink(event) {
   );
 }
 
-function describe(data, requestId) {
+function describe(data, requestId, type, reference) {
   return [
+    type && `${type.name} (${type.minutes} minutes)`,
+    reference && `Order reference: ${reference}`,
     `Name: ${data.name}`,
     `Email: ${data.email}`,
     `Phone: ${data.phone}`,
@@ -78,6 +81,8 @@ export function createBookingHandler({
         timezone: payload.timezone,
         meetLink: payload.meetLink,
         calendarLink: payload.htmlLink,
+        ...(payload.meetingType && { meetingType: payload.meetingType }),
+        ...(payload.reference && { orderReference: payload.reference }),
         consentText: CONSENT_TEXT,
         privacyVersion: PRIVACY_VERSION,
       },
@@ -89,13 +94,13 @@ export function createBookingHandler({
     await Promise.allSettled([
       sendEmail({
         html: bookingConfirmationEmail(payload),
-        subject: `Your Veltra Media call is booked - ${formatDateLabel(payload.bookedStart, payload.timezone)} at ${formatTimeLabel(payload.bookedStart, payload.timezone)}`,
+        subject: `Your Veltra Media ${meetingType(payload.meetingType)?.name.toLowerCase() || "call"} is booked - ${formatDateLabel(payload.bookedStart, payload.timezone)} at ${formatTimeLabel(payload.bookedStart, payload.timezone)}`,
         to: payload.email,
       }),
       sendEmail({
         html: bookingAdminEmail(payload),
         replyTo: payload.email,
-        subject: `New strategy call booked - ${payload.name}`,
+        subject: `New ${meetingType(payload.meetingType)?.name.toLowerCase() || "strategy call"} booked - ${payload.name}${payload.reference ? ` (ref ${payload.reference})` : ""}`,
         to,
       }),
     ]);
@@ -107,6 +112,12 @@ export function createBookingHandler({
     const raw = readJsonPost(req, res);
     if (!raw) return;
     const { data, errors, valid } = validateInquiry(raw);
+    // Kickoff and help calls are 15 minutes; anything else is the strategy call.
+    const type = meetingType(raw.meetingType);
+    const reference =
+      typeof raw.reference === "string" && /^[0-9A-F]{8}$/.test(raw.reference.trim().toUpperCase())
+        ? raw.reference.trim().toUpperCase()
+        : null;
     const start = Date.parse(raw.start);
     if (typeof raw.start !== "string" || Number.isNaN(start))
       errors.start = "Please choose a time for your call.";
@@ -148,7 +159,7 @@ export function createBookingHandler({
         () => null,
       );
     try {
-      rules = settings();
+      rules = { ...settings(), ...(type && { duration: type.minutes }) };
       const end = start + rules.duration * MINUTE;
       const padding = rules.buffer * MINUTE;
       // Re-check the chosen slot against live rules and busy time; never trust the client.
@@ -162,8 +173,8 @@ export function createBookingHandler({
         event = await calendar
           .create({
             id,
-            summary: `Veltra Media strategy call · ${data.business}`,
-            description: describe(data, requestId),
+            summary: `Veltra Media ${type ? type.name.toLowerCase() : "strategy call"} · ${data.business || data.name}${reference ? ` · ref ${reference}` : ""}`,
+            description: describe(data, requestId, type, reference),
             start: { dateTime: startIso, timeZone: rules.timezone },
             end: {
               dateTime: new Date(end).toISOString(),
@@ -238,6 +249,8 @@ export function createBookingHandler({
         privacyVersion: PRIVACY_VERSION,
         htmlLink: event.htmlLink || null,
         meetLink: extractMeetLink(event),
+        meetingType: type?.key || null,
+        reference,
       };
       // The calendar is the system of record; the lead row, CRM forwarding and email
       // notification are best effort.

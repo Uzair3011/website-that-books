@@ -350,6 +350,44 @@ step-by-step guide from creating the account to a £1 test payment, and on to go
 
 Going live means live keys, a live-mode webhook endpoint, and `STRIPE_LIVE_PAYMENTS=enabled`.
 
+## After a purchase: the client journey
+
+What a client sees and gets after paying, all from the business mailbox:
+
+| When | What | Where it lives |
+| --- | --- | --- |
+| Straight after paying | **What happens next** page: package, order reference, the 5 steps, *Fill in your details*, *Book a call*, WhatsApp/email/phone and the reply time | `/checkout/success` (`src/pages/checkout-success.js`) |
+| Straight after paying | Welcome email: confirmation, written scope, next steps, form link, booking link, contacts | `lib/journey-emails.js` → sent by the Stripe webhook |
+| 24 hours later, form not sent | One friendly reminder (8am–8pm UK only) | hourly job → `GET /api/journey` |
+| Form sent | "Got it" email with the expected go-live date; the team gets every answer plus 7-day file links | `/onboarding?t=TOKEN` → `POST /api/journey?action=submit` |
+| Draft ready | Review link plus 5 simple review questions | `/admin` → Client projects → *Email the draft* |
+| Go live | Handover: domain, logins (never passwords), ownership, running costs, how to get help | `/admin` → *Mark live and email the handover* |
+| 7 days after go-live | Check-in plus a Google review request | hourly job |
+
+- **The onboarding form** asks every package for business and contact details, logo, 5–10 job photos,
+  services, towns, opening hours, reviews and current website/domain access, plus Google Business
+  Profile access (Local SEO), AI receptionist answers, prices, handover rules and the forwarding
+  mobile (AI Receptionist), and services with durations, gaps and bookable hours (CRM + Booking).
+  The bundle gets all three. The mapping is in `assets/journey.js` (`sectionsFor`); the checks are
+  in `assets/onboarding-validation.js`, shared by the browser and the server.
+- **Files** go straight from the phone to the private Supabase Storage bucket `client-files` using
+  one-time signed upload URLs, so large photos never pass through Vercel. The bucket is not public
+  and has no storage policies: only `/api/journey` (service role) can sign links.
+- **Passwords** are encrypted with `ONBOARDING_SECRET_KEY` (AES-256-GCM) before they are stored,
+  and only the signed-in admin can reveal them in `/admin`.
+- **Book a call**: `/book-a-call?type=kickoff|help` books a 15-minute Google Meet call into the
+  same Google Calendar as the strategy call (`assets/journey.js` → `MEETING_TYPES`). It's linked
+  from the "What happens next" page, every client email footer and the site footer.
+- **Timed emails**: the Vercel Hobby plan only runs crons daily, so `npm run db:setup` schedules a
+  Supabase `pg_cron` job (`client-journey-emails`, 7 minutes past each hour) that calls
+  `GET /api/journey` with `JOURNEY_CRON_SECRET` from Supabase Vault. Vercel's daily cron calls the
+  same endpoint as a backstop with `CRON_SECRET`. Each email has its own `*_sent_at` column and is
+  claimed before sending, so nothing goes twice. Live and test orders are handled by the
+  deployment whose Stripe key matches, so test orders never get emails from production.
+- A full refund marks the project cancelled and stops the reminder and check-in.
+- Wording to change in one place: `REPLY_TIME` and `STEPS` (`assets/journey.js`), build days per
+  package (`BUILD_DAYS`), and the prefilled running costs (`RUNNING_COSTS`).
+
 ## Analytics and Search Console
 
 **Vercel Web Analytics is installed.** `src/layout.js` loads

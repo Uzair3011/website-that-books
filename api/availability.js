@@ -1,5 +1,6 @@
 import { googleCalendar, googleConfigured } from "../lib/google-calendar.js";
 import { createRateLimiter, sendRateLimited } from "../lib/http.js";
+import { meetingType } from "../assets/journey.js";
 import {
   availabilityWindow,
   availableSlots,
@@ -34,7 +35,9 @@ export function createAvailabilityHandler({
       if (limited) return sendRateLimited(res, retryAfter);
     }
     try {
-      const rules = settings();
+      // ?type=kickoff or ?type=help: the 15-minute client calls. No type: the strategy call.
+      const type = meetingType(new URL(req.url, "http://localhost").searchParams.get("type"));
+      const rules = { ...settings(), ...(type && { duration: type.minutes }) };
       const stamp = now();
       const { timeMin, timeMax } = availabilityWindow(rules, stamp);
       const busy = await calendar.busy(timeMin, timeMax);

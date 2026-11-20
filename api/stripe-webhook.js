@@ -19,32 +19,40 @@ import {
   paymentReference,
 } from "../lib/email-templates.js";
 import { adminAddress, emailConfigured, sendEmail } from "../lib/email.js";
+import { cancelJourney, startJourney } from "./journey.js";
+import { journeyConfigured, startsJourney } from "../lib/journey.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const id = (value) => (typeof value === "string" ? value : value?.id) || null;
 const iso = (seconds) => new Date(seconds * 1000).toISOString();
 
-// The customer's confirmation and the team's "new order" email, both from the business mailbox
-// (SMTP_FROM_EMAIL), as the booking emails are. Best effort: a mail failure never fails the webhook.
-export async function notifyPaid(payment) {
-  if (!emailConfigured()) return;
+// What a paid order sets off, all from the business mailbox (SMTP_FROM_EMAIL): for a package, the
+// client project and its welcome email (scope, next steps, form and booking links); for the £1
+// payment check, a plain confirmation. The team always gets a "new order" email. Best effort: a
+// mail failure never fails the webhook, and the hourly job retries a welcome email that failed.
+export async function notifyPaid(payment, { journey = startJourney } = {}) {
   const test = payment.livemode ? "" : "[TEST] ";
+  const withJourney = startsJourney(payment.service_slug) && journeyConfigured();
   const results = await Promise.allSettled([
-    payment.customer_email &&
+    withJourney && journey(payment),
+    !withJourney &&
+      emailConfigured() &&
+      payment.customer_email &&
       sendEmail({
         to: payment.customer_email,
         subject: `${test}Payment confirmed: ${payment.service_name} | Veltra Media`,
         html: paymentConfirmationEmail(payment),
       }),
-    sendEmail({
-      to: adminAddress(),
-      subject: `${test}New order: ${payment.service_name} (ref ${paymentReference(payment)})`,
-      html: paymentAdminEmail(payment),
-      replyTo: payment.customer_email || undefined,
-    }),
+    emailConfigured() &&
+      sendEmail({
+        to: adminAddress(),
+        subject: `${test}New order: ${payment.service_name} (ref ${paymentReference(payment)})`,
+        html: paymentAdminEmail(payment),
+        replyTo: payment.customer_email || undefined,
+      }),
   ]);
   if (results.some((result) => result.status === "rejected"))
-    console.error(`Payment ${paymentReference(payment)}: an order email could not be sent.`);
+    console.error(`Payment ${paymentReference(payment)}: an order email or the client project could not be created.`);
 }
 
 export function createStripeWebhook({
@@ -55,6 +63,7 @@ export function createStripeWebhook({
   transition = transitionPayment,
   annotate = annotatePayment,
   notify = notifyPaid,
+  cancel = cancelJourney,
   now = Date.now,
 } = {}) {
   // A payment row may only be changed by an event from the same Stripe mode.
@@ -153,6 +162,8 @@ export function createStripeWebhook({
     // A refund that overtook its payment's success event: fail so Stripe redelivers it later.
     if (!moved && ["pending", "processing"].includes(payment.status))
       throw new Error("Refund arrived before the payment was recorded");
+    // A full refund stops the reminder and check-in emails.
+    if (moved && status === "refunded") await cancel(payment.id).catch(() => {});
     return payment.id;
   }
 

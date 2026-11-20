@@ -6,6 +6,8 @@ import checkout from "./pages/checkout.js";
 import checkoutCancelled from "./pages/checkout-cancelled.js";
 import checkoutSuccess from "./pages/checkout-success.js";
 import aiAgents from "./pages/ai-agents-teesside.js";
+import bookACall from "./pages/book-a-call.js";
+import onboarding from "./pages/onboarding.js";
 import aiReceptionist from "./pages/ai-receptionist-middlesbrough.js";
 import contact from "./pages/contact.js";
 import cookiePolicy from "./pages/cookie-policy.js";
@@ -67,7 +69,7 @@ export const pages = [
 export const notFoundPage = notFound;
 
 /** Built and served like any page, but noindex and never in the sitemap. */
-export const utilityPages = [checkout, checkoutSuccess, checkoutCancelled];
+export const utilityPages = [checkout, checkoutSuccess, checkoutCancelled, onboarding, bookACall];
 
 /**
  * Routes that must 308 to a current page. vercel.json `redirects` holds

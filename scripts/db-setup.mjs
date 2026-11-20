@@ -2,6 +2,8 @@
 //   npm run db:setup                    schema, security rules, realtime, admin account,
 //                                       and the services price list from assets/catalog.js
 //   npm run db:setup -- --reset-password  also issues a new admin password
+// It also creates the client journey (client_projects, the private client-files bucket) and,
+// with JOURNEY_CRON_SECRET set, the hourly pg_cron job that sends the timed journey emails.
 // Needs the variables the Vercel Supabase integration provides (vercel env pull .env.local).
 import { randomInt } from "node:crypto";
 import postgres from "postgres";
@@ -225,6 +227,102 @@ do $$ begin
 end $$;
 `;
 
+// The client journey after a purchase: one row per paid order, created by the verified Stripe
+// webhook. The token in the onboarding link is the client's only key, so it is long and random.
+// Only the service role writes (through /api/journey); the lead admin reads, and edits notes.
+const journeySchema = `
+create table if not exists public.client_projects (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  payment_id uuid not null unique references public.payments (id) on delete cascade,
+  token text not null unique check (token ~ '^[A-Za-z0-9_-]{43}$'),
+  reference text not null check (reference ~ '^[0-9A-F]{8}$'),
+  livemode boolean not null,
+  package_slug text not null references public.services (slug) on update cascade,
+  package_name text not null check (char_length(package_name) between 1 and 120),
+  customer_name text check (customer_name is null or char_length(customer_name) <= 100),
+  customer_email text not null check (char_length(customer_email) <= 254),
+  business_name text check (business_name is null or char_length(business_name) <= 150),
+  stage text not null default 'awaiting_details' check (stage in
+    ('awaiting_details', 'details_received', 'draft_ready', 'live', 'cancelled')),
+  onboarding jsonb,
+  files jsonb not null default '[]'::jsonb,
+  onboarding_submitted_at timestamptz,
+  go_live_target date,
+  draft_url text check (draft_url is null or draft_url ~ '^https://'),
+  live_url text check (live_url is null or live_url ~ '^https://'),
+  handover jsonb,
+  live_at timestamptz,
+  welcome_sent_at timestamptz,
+  reminder_sent_at timestamptz,
+  received_sent_at timestamptz,
+  draft_sent_at timestamptz,
+  live_sent_at timestamptz,
+  checkin_sent_at timestamptz,
+  notes text not null default '' check (char_length(notes) <= 5000)
+);
+create index if not exists client_projects_created_at_idx on public.client_projects (created_at desc);
+create index if not exists client_projects_stage_idx on public.client_projects (stage);
+drop trigger if exists client_projects_touch_updated_at on public.client_projects;
+create trigger client_projects_touch_updated_at before update on public.client_projects
+  for each row execute function private.touch_updated_at();
+
+alter table public.client_projects enable row level security;
+revoke all on public.client_projects from anon, authenticated;
+grant select on public.client_projects to authenticated;
+grant update (notes) on public.client_projects to authenticated;
+drop policy if exists "lead admin reads projects" on public.client_projects;
+create policy "lead admin reads projects" on public.client_projects for select to authenticated
+  using ((select auth.jwt() -> 'app_metadata' ->> 'role') = 'lead_admin');
+drop policy if exists "lead admin edits project notes" on public.client_projects;
+create policy "lead admin edits project notes" on public.client_projects for update to authenticated
+  using ((select auth.jwt() -> 'app_metadata' ->> 'role') = 'lead_admin')
+  with check ((select auth.jwt() -> 'app_metadata' ->> 'role') = 'lead_admin');
+
+do $$ begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'client_projects'
+  ) then
+    alter publication supabase_realtime add table public.client_projects;
+  end if;
+end $$;
+
+-- Clients' logos and photos. Private: no storage policy at all, so only the service role (signed
+-- upload and download links from /api/journey) can touch the files.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('client-files', 'client-files', false, 20971520, array[
+  'image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/heic', 'image/heif',
+  'image/svg+xml', 'image/avif', 'application/pdf'])
+on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
+`;
+
+// Every hour, pg_cron asks /api/journey to send the timed emails that are due (the 24-hour
+// reminder and the 7-day check-in). The Vercel Hobby plan only runs crons daily, so the database
+// does the hourly call; the secret lives in Supabase Vault, not in the job's text.
+async function scheduleJourneyEmails(sql) {
+  const secret = env.JOURNEY_CRON_SECRET;
+  if (!secret || secret.length < 32) {
+    console.warn("! JOURNEY_CRON_SECRET not set (32+ characters): the hourly journey email job was not scheduled.");
+    return;
+  }
+  const url = `${(env.JOURNEY_CRON_ORIGIN || "https://www.veltramedia.com").replace(/\/$/, "")}/api/journey`;
+  await sql.unsafe("create extension if not exists pg_cron with schema pg_catalog");
+  await sql.unsafe("create extension if not exists pg_net with schema extensions");
+  const [existing] = await sql`select id from vault.secrets where name = 'journey_cron_secret'`;
+  if (existing) await sql`select vault.update_secret(${existing.id}::uuid, ${secret})`;
+  else await sql`select vault.create_secret(${secret}, 'journey_cron_secret', 'Bearer token for /api/journey')`;
+  const command = `select net.http_get(
+    url := '${url.replaceAll("'", "''")}',
+    headers := jsonb_build_object('Authorization', 'Bearer ' || (
+      select decrypted_secret from vault.decrypted_secrets where name = 'journey_cron_secret')),
+    timeout_milliseconds := 20000)`;
+  await sql`select cron.schedule('client-journey-emails', '7 * * * *', ${command})`;
+  console.log(`✓ hourly journey emails scheduled (pg_cron → ${url})`);
+}
+
 // The services table mirrors assets/catalog.js. Anything dropped from the catalogue stops being
 // purchasable but stays, because past payments refer to it.
 async function syncServices(sql) {
@@ -313,6 +411,13 @@ try {
   await sql.unsafe(paymentsSchema);
   await syncServices(sql);
   console.log(`✓ payments tables ready; ${CATALOG.length} services synced from the catalogue`);
+  await sql.unsafe(journeySchema);
+  console.log("✓ client projects table and private client-files bucket ready");
+  try {
+    await scheduleJourneyEmails(sql);
+  } catch (error) {
+    console.warn(`! Could not schedule the hourly journey emails (${error.message}).`);
+  }
   try {
     await sql.unsafe(signupLock(`'${adminEmail.replaceAll("'", "''")}'`));
     console.log("✓ public sign-ups blocked");

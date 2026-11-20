@@ -5,6 +5,7 @@ import { catalogItem } from "../assets/catalog.js";
 import { createRateLimiter, sendRateLimited } from "../lib/http.js";
 import { findPayment, paymentsStorageConfigured } from "../lib/payments.js";
 import { paymentSettings, stripeRequest } from "../lib/stripe.js";
+import { findProject, startsJourney } from "../lib/journey.js";
 
 const limiter = createRateLimiter({ limit: 40, windowMs: 10 * 60 * 1000 });
 export const SESSION_ID = /^cs_(test|live)_[A-Za-z0-9]{10,200}$/;
@@ -32,6 +33,7 @@ export function createCheckoutStatusHandler({
   storageReady = paymentsStorageConfigured,
   find = findPayment,
   stripe = stripeRequest,
+  project: findOrderProject = findProject,
   now = Date.now,
   rateLimit = true,
 } = {}) {
@@ -61,9 +63,16 @@ export function createCheckoutStatusHandler({
       return res.status(404).json({ ok: false, message: "We couldn’t find that payment." });
     const session = await stripe(`checkout/sessions/${sessionId}`).catch(() => null);
     const item = catalogItem(payment.service_slug);
+    const status = displayStatus(payment, session);
+    // The onboarding link exists once the verified webhook has created the client project,
+    // usually a second or two after Stripe sends the customer back here.
+    const project =
+      status === "paid" && startsJourney(payment.service_slug)
+        ? await findOrderProject({ payment_id: payment.id }).catch(() => null)
+        : null;
     return res.status(200).json({
       ok: true,
-      status: displayStatus(payment, session),
+      status,
       reference: payment.id.slice(0, 8).toUpperCase(),
       service: {
         slug: payment.service_slug,
@@ -75,6 +84,14 @@ export function createCheckoutStatusHandler({
       email: maskEmail(payment.customer_email || session?.customer_details?.email),
       paidAt: payment.paid_at,
       testMode: payment.livemode === false,
+      journey: startsJourney(payment.service_slug),
+      project: project && project.stage !== "cancelled"
+        ? {
+            onboardingUrl: `/onboarding?t=${project.token}`,
+            submitted: Boolean(project.onboarding_submitted_at),
+            reference: project.reference,
+          }
+        : null,
     });
   };
 }

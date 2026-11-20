@@ -176,7 +176,7 @@ if (result) {
     paid: {
       tone: "success", icon: "paid", eyebrow: "Payment received",
       title: "Thank you. Your order is confirmed.",
-      text: (d) => `We’ve received your payment for ${d.service.name}.${d.email ? " A confirmation is on its way to your inbox." : ""}`,
+      text: (d) => `We’ve received your payment for ${d.service.name}.${d.email ? " A confirmation with your next steps is on its way to your inbox." : ""}`,
       next: true, pill: "Paid",
     },
     processing: {
@@ -248,7 +248,9 @@ if (result) {
     $("#result-title").textContent = state.title;
     $("#result-text").textContent = state.text(data);
     const internal = catalogItem(data?.service.slug);
-    $("#result-next").hidden = !state.next || Boolean(internal?.hidden || internal?.testOnly);
+    const journey = Boolean(state.next && data?.journey && !internal?.hidden && !internal?.testOnly);
+    $("#result-next").hidden = !journey;
+    if (journey) showJourney(data);
     const order = $("#result-order");
     order.hidden = !data;
     if (data) {
@@ -272,8 +274,9 @@ if (result) {
       again.addEventListener("click", () => check(0));
       actions.push(again);
     }
-    if (name === "paid") actions.push(button("Back to the homepage", "/"));
-    if (whatsapp) {
+    if (name === "paid" && !journey) actions.push(button("Back to the homepage", "/"));
+    // The journey block already lists WhatsApp, email and phone.
+    if (whatsapp && !journey) {
       const chat = button("Message us on WhatsApp", whatsapp, "secondary");
       chat.target = "_blank";
       chat.rel = "noopener";
@@ -282,6 +285,29 @@ if (result) {
     $("#result-actions").replaceChildren(...actions);
     document.title = `${state.eyebrow} | Veltra Media`;
   }
+
+  // The big "Fill in your details" button waits for the webhook to create the order's form.
+  function showJourney(data) {
+    const link = $("#next-form");
+    const label = $("#next-form-label");
+    const ref = data.project?.reference || data.reference;
+    $("#next-book").href = `/book-a-call?type=kickoff&ref=${encodeURIComponent(ref)}`;
+    if (data.project) {
+      link.href = data.project.onboardingUrl;
+      link.removeAttribute("aria-disabled");
+      label.textContent = data.project.submitted ? "Check or update your details" : "Fill in your details";
+      $("#next-form-note").textContent = data.project.submitted
+        ? "We have your details, thank you. You can still add to them."
+        : "Takes about 15 minutes. Works on your phone, photos included. The link is in your email too.";
+    } else {
+      link.href = "#";
+      link.setAttribute("aria-disabled", "true");
+      label.textContent = "Getting your form ready…";
+    }
+  }
+  $("#next-form").addEventListener("click", (event) => {
+    if (event.currentTarget.getAttribute("aria-disabled") === "true") event.preventDefault();
+  });
 
   const sessionId = params.get("session_id") || "";
   let attempts = 0;
@@ -298,6 +324,13 @@ if (result) {
       show(data.status, data);
       // Stripe usually confirms within seconds of the redirect; keep looking for a while.
       if (data.status === "pending" && attempts < 8) check(Math.min(1500 * attempts, 6000));
+      // Paid, but the webhook hasn't created the form yet: look again shortly.
+      else if (data.status === "paid" && data.journey && !data.project && attempts < 15)
+        check(Math.min(1000 * attempts, 5000));
+      else if (data.status === "paid" && data.journey && !data.project) {
+        $("#next-form-label").textContent = "Your form link is in your email";
+        $("#next-form-note").textContent = "It can take a few minutes to arrive. Not there? Message us and we’ll send it.";
+      }
     } catch {
       show("error");
     }

@@ -9,7 +9,7 @@ const body = `      <section class="hero">
         <div class="container narrow">
           <p class="eyebrow">Cookies</p>
           <h1>Cookie policy</h1>
-          <p class="lede">Last updated 29 September 2026. This page explains what this website stores in your browser and why. In short: no cookies are set by this site, analytics runs only if you allow it, and nothing is used to track you for advertising.</p>
+          <p class="lede">Last updated 19 November 2026. This page explains what this website stores in your browser and why. In short: no cookies are set by this site, analytics runs only if you allow it, and nothing is used to track you for advertising.</p>
         </div>
       </section>
 
@@ -24,7 +24,7 @@ const body = `      <section class="hero">
 
             <h2>Local storage</h2>
             <p>Your privacy choice is kept in your browser's local storage under the name <strong>veltra-cookie-consent</strong>, with the date you made it. It is essential, because without it we could not respect your choice on the next page.</p>
-            <p>Form entries are not saved to browser storage. If you do not submit a form, nothing you typed is kept.</p>
+            <p>Enquiry form entries are not saved to browser storage. If you do not submit one, nothing you typed is kept. The one exception is the onboarding form clients fill in after buying: it keeps an unsent draft of the answers (never a password) in your browser's local storage, so a long form isn't lost if you close the page. That is strictly necessary for the form you asked to use, and it is deleted when you send the form.</p>
             <p>If you use the chat assistant, the conversation is kept in your browser's session storage under the name <strong>veltra-chat</strong>, so it stays open as you move between pages. It is deleted when you close the tab.</p>
             <p>Veltra Media staff who sign in to our private lead dashboard keep their sign-in session in their own browser's local storage. This applies only to that staff page, not to visitors of the public site.</p>
 
