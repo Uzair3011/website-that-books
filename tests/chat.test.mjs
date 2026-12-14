@@ -9,7 +9,11 @@ import {
   toContents,
 } from "../api/chat.js";
 import { MODEL } from "../lib/gemini.js";
-import { htmlToText, siteKnowledge } from "../lib/site-knowledge.js";
+import {
+  htmlToText,
+  siteKnowledge,
+  voiceKnowledge,
+} from "../lib/site-knowledge.js";
 
 const SESSION = "0123456789abcdef-session";
 const request = (body, patch = {}) => ({
@@ -306,6 +310,15 @@ test("the assistant's knowledge is the live site text, without form markup or le
     "A & B £5",
   );
   assert.match(systemPrompt("KNOWLEDGE"), /save_lead[\s\S]*KNOWLEDGE$/);
+});
+
+test("the voice agent gets a slim copy that keeps prices, areas and services", () => {
+  const knowledge = voiceKnowledge();
+  assert.ok(knowledge.length < siteKnowledge().length / 2);
+  for (const path of ["/pricing", "/services", "/areas", "/contact"])
+    assert.ok(knowledge.includes(`(${path})`), path);
+  assert.match(knowledge, /£179/);
+  assert.doesNotMatch(knowledge, /\(\/(resources|web-design-)/);
 });
 
 test("the reply after a save goes to the same model that asked to save", async () => {
