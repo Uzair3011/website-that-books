@@ -7503,6 +7503,7 @@ svg.icon {
 .ag-path li{padding-left:58px}
 .ag-path li::before{width:42px;height:42px}
 .ag-path li:not(:last-child)::after{left:20px;top:50px}
+}
 
 /* ───────────────────────── After purchase: what happens next, onboarding, book a call ───────────────────────── */
 .next-journey {
