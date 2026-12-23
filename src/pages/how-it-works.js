@@ -9,7 +9,8 @@ import {
   related,
 } from "../site.js";
 
-const STEPS = [
+// Also shown on the New Year offer page.
+export const STEPS = [
   [
     "Choose the right starting point",
     "Tell us what the business does, what is not working and what you want the website to achieve. We reply with a recommendation, either a package or a custom scope, and say plainly if something else would help more.",

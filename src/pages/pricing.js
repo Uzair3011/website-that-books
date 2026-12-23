@@ -1,7 +1,9 @@
 import { SYSTEM } from "../../assets/business.js";
 import { CATALOG, catalogItem } from "../../assets/catalog.js";
+import { OFFER } from "../../assets/offer.js";
 import { checkoutEnabled } from "../../lib/payments.js";
 import { planSection } from "../form.js";
+import { OFFER_ITEMS, PACKAGE, buyLabel, gbp, offerOn } from "../offer.js";
 import {
   CTA,
   breadcrumbJsonLd,
@@ -18,7 +20,7 @@ const checkoutHref = (slug) => `/checkout?service=${slug}`;
 const FAQS = [
   {
     q: "Do I have to buy a package?",
-    a: "<p>No. Every service on this page can be bought on its own. The Growth Launch Package is there for businesses that want the whole setup at once, for less than buying each part separately.</p>",
+    a: `<p>No. Every service on this page can be bought on its own. The ${PACKAGE.name} is there for businesses that want the whole setup at once, for less than buying each part separately.</p>`,
   },
   {
     q: "Are these prices inclusive of VAT?",
@@ -47,11 +49,10 @@ const FAQS = [
       },
 ];
 
-// The Growth Launch Package leads, itemised against the services it includes;
-// every service then follows as its own card. The "bought separately" figure
-// is the sum of those services' own prices, so the saving shown is always one
-// a customer would really make.
-const gbp = (amount) => `£${amount.toLocaleString("en-GB")}`;
+// The package on sale today leads (the New Year offer while it is on, otherwise the Growth Launch
+// Package), itemised against the services it includes; every service then follows as its own card.
+// The "bought separately" figure is the sum of those services' own prices, so the saving shown is
+// always one a customer would really make.
 
 // Every individual service, in catalogue order. Names, prices, descriptions and features all
 // come from assets/catalog.js; the package and the £1 test and check items are not cards.
@@ -60,12 +61,12 @@ export const services = CATALOG.filter(
 );
 
 const bundle = {
-  name: SYSTEM.package,
-  price: SYSTEM.price,
-  separately: SYSTEM.components.reduce((total, c) => total + c.price, 0),
+  ...PACKAGE,
+  components: offerOn ? OFFER_ITEMS : SYSTEM.components,
+  flag: offerOn ? "New Year offer" : "Best value",
+  heading: offerOn ? `<a class="price-link" href="${OFFER.path}">${PACKAGE.name}</a>` : PACKAGE.name,
+  buy: offerOn ? buyLabel : "Buy the package",
 };
-bundle.saving = bundle.separately - bundle.price;
-bundle.percent = Math.round((bundle.saving / bundle.separately) * 100);
 
 const ticks = (features) =>
   `<ul class="tick-list">${features.map((f) => `<li>${icon("check")}<span>${f}</span></li>`).join("")}</ul>`;
@@ -93,8 +94,8 @@ const serviceCards = services
 const bundleCard = `<article class="price-card featured bundle" id="bundle">
   <div class="bundle-main">
     <div class="price-head">
-      <h3 class="price-name">${bundle.name}</h3>
-      <p class="price-flag">Best value &middot; Save ${bundle.percent}%</p>
+      <h3 class="price-name">${bundle.heading}</h3>
+      <p class="price-flag">${bundle.flag} &middot; Save ${bundle.percent}%</p>
     </div>
     <p>One setup. Everything connected. Ready to grow.</p>
     <p class="price-amount">
@@ -104,13 +105,13 @@ const bundleCard = `<article class="price-card featured bundle" id="bundle">
     <p class="price-saving">You save ${gbp(bundle.saving)} compared with buying these services separately.</p>
     ${
       payOnline
-        ? `<div class="button-row"><a class="btn" href="${checkoutHref("growth-launch-package")}">Buy the package${icon("arrow-up")}</a><a class="btn secondary" href="${CTA.href}">Get a free plan first</a></div>`
+        ? `<div class="button-row"><a class="btn" href="${checkoutHref(bundle.slug)}">${bundle.buy}${icon("arrow-up")}</a><a class="btn secondary" href="${CTA.href}">Get a free plan first</a></div>`
         : `<a class="btn" href="${CTA.href}">Get the ${bundle.name}${icon("arrow-up")}</a>`
     }
   </div>
   <div class="bundle-receipt">
     <p class="bundle-label">What is included</p>
-    <ul>${SYSTEM.components.map((c) => `<li>${icon("check")}<span>${c.name}</span><b>${gbp(c.price)}</b></li>`).join("")}</ul>
+    <ul>${bundle.components.map((c) => `<li>${icon("check")}<span>${c.name}</span><b>${gbp(c.price)}</b></li>`).join("")}</ul>
     <p class="bundle-sum"><span>Bought separately</span><b>${gbp(bundle.separately)}</b></p>
     <p class="bundle-sum is-package"><span>${bundle.name}</span><b>${gbp(bundle.price)}</b></p>
   </div>

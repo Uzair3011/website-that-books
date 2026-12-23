@@ -3,6 +3,8 @@
 // service and who is buying; /api/checkout looks the price up itself. Text from the server is only
 // ever rendered with textContent.
 import { amountMinor, catalogItem } from "./catalog.js";
+import { OFFER, currentSlug } from "./offer.js";
+import { readUtm, withUtm } from "./utm.js";
 import { validateCheckout } from "./validation.js";
 
 const $ = (selector) => document.querySelector(selector);
@@ -15,6 +17,7 @@ const gbp = (pence, currency = "gbp") =>
   }).format(pence / 100);
 const unitLabel = (item) =>
   ({ "one-off": "one-off", setup: "one-off setup", test: "in test mode" })[item.unit] || item.unit;
+const utm = readUtm(params);
 const config = window.VELTRA_CONFIG || {};
 const whatsapp = /^\d{7,15}$/.test(config.whatsapp || "")
   ? `https://wa.me/${config.whatsapp}`
@@ -31,8 +34,19 @@ if (form) {
   const hidden = catalogItem(params.get("service"));
   if (hidden?.hidden && hidden.purchasable)
     select.append(new Option(`${hidden.name} · ${gbp(amountMinor(hidden))}`, hidden.slug));
+  // The page lists the offer or the package it replaces, whichever was on sale when it was built.
+  // If the offer has ended since, this puts the package back in its place.
+  function swapOption(from, to) {
+    const option = [...select.options].find((entry) => entry.value === from);
+    const item = catalogItem(to);
+    if (!option || !item) return;
+    option.value = to;
+    option.textContent = `${item.name} · ${gbp(amountMinor(item))}`;
+  }
+  for (const { value } of [...select.options])
+    if (currentSlug(value) !== value) swapOption(value, currentSlug(value));
   // Only what this build sells: the options the server rendered, plus a linked hidden item.
-  const allowed = new Set([...select.options].map((option) => option.value).filter(Boolean));
+  const onSale = (slug) => Boolean(slug) && [...select.options].some((option) => option.value === slug);
   const fields = {
     service: select,
     name: $("#checkout-name"),
@@ -65,7 +79,7 @@ if (form) {
   }
 
   function render() {
-    const item = allowed.has(select.value) ? catalogItem(select.value) : null;
+    const item = onSale(select.value) ? catalogItem(select.value) : null;
     $("#summary-name").textContent = item ? item.name : "Choose a service";
     $("#summary-description").textContent = item
       ? item.description
@@ -94,14 +108,23 @@ if (form) {
   }
 
   // Preselect from ?service=, keeping the address in step when the choice changes.
-  const requested = params.get("service");
-  if (allowed.has(requested)) select.value = requested;
-  else if (requested) setMessage("That service can’t be bought online. Please choose one from the list.", "error");
-  select.addEventListener("change", () => {
+  function syncAddress() {
     const url = new URL(location.href);
     if (select.value) url.searchParams.set("service", select.value);
     else url.searchParams.delete("service");
     history.replaceState(null, "", url);
+  }
+  const requested = params.get("service");
+  // A link to the Growth Launch Package moves to the offer while it is on (and back afterwards).
+  const wanted = currentSlug(requested);
+  if (onSale(wanted)) {
+    select.value = wanted;
+    if (wanted !== requested) syncAddress();
+    if (requested === OFFER.slug && wanted !== requested)
+      setMessage(`The New Year offer has ended. The same services are now the ${catalogItem(wanted).name}, at the price shown.`);
+  } else if (requested) setMessage("That service can’t be bought online. Please choose one from the list.", "error");
+  select.addEventListener("change", () => {
+    syncAddress();
     errorFor(select).textContent = "";
     select.removeAttribute("aria-invalid");
     render();
@@ -133,6 +156,7 @@ if (form) {
       business: fields.business.value,
       terms: fields.terms.checked,
       fax: $("#checkout-fax").value,
+      utm,
     };
     const { errors, valid } = validateCheckout(raw);
     if (!valid) {
@@ -153,6 +177,12 @@ if (form) {
         return;
       }
       if (result.errors) showErrors(result.errors);
+      // The offer ended while this page was open: show the package and its price instead.
+      if (result.code === "offer_ended") {
+        swapOption(OFFER.slug, OFFER.replaces);
+        select.value = OFFER.replaces;
+        syncAddress();
+      }
       setMessage(
         result.message || "We couldn’t start the checkout. You have not been charged. Please try again.",
         "error",
@@ -344,7 +374,7 @@ const retry = $("#cancelled-retry");
 if (retry) {
   const item = catalogItem(params.get("service"));
   if (item?.purchasable) {
-    retry.href = `/checkout?service=${encodeURIComponent(item.slug)}`;
+    retry.href = withUtm(`/checkout?service=${encodeURIComponent(item.slug)}`, utm);
     $("#cancelled-service").textContent = ` for ${item.name}`;
   }
 }

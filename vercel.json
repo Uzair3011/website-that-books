@@ -74,6 +74,9 @@
       "permanent": true
     }
   ],
+  "rewrites": [
+    { "source": "/new-year-offer", "destination": "/api/status?offer-ended=1" }
+  ],
   "headers": [
     {
       "source": "/(.*)",

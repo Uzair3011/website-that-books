@@ -8,6 +8,7 @@ import {
   catalogItem,
   purchasableItems,
 } from "../assets/catalog.js";
+import { currentSlug } from "../assets/offer.js";
 import { validateCheckout } from "../assets/validation.js";
 import {
   checkoutSessionParams,
@@ -152,7 +153,7 @@ test("webhook signatures are checked against the raw body, secret and timestamp"
 
 // ── Checkout ───────────────────────────────────────────────────────────────
 
-test("checkout validation only accepts a slug and the buyer's details", () => {
+test("checkout validation only accepts a slug, the buyer's details and campaign tags", () => {
   const { valid, data } = validateCheckout({
     service: "landing-page",
     name: " Ann ",
@@ -161,7 +162,7 @@ test("checkout validation only accepts a slug and the buyer's details", () => {
     amount: 1,
   });
   assert.equal(valid, true);
-  assert.deepEqual(data, { service: "landing-page", name: "Ann", email: "ann@example.com", business: "", terms: true });
+  assert.deepEqual(data, { service: "landing-page", name: "Ann", email: "ann@example.com", business: "", terms: true, utm: {} });
   assert.deepEqual(
     Object.keys(validateCheckout({ service: "<x>", name: "", email: "no", terms: false }).errors),
     ["service", "name", "email", "terms"],
@@ -593,7 +594,8 @@ test("with checkout on, /pricing and the service pages link each service to its 
   const pricing = renderWith(ENABLED, "/pricing");
   for (const item of purchasableItems().filter((i) => !i.package))
     assert.ok(pricing.includes(`href="/checkout?service=${item.slug}"`), item.slug);
-  assert.ok(pricing.includes(`href="/checkout?service=growth-launch-package"`));
+  // The package, or the New Year offer while it stands in for it.
+  assert.ok(pricing.includes(`href="/checkout?service=${currentSlug("growth-launch-package")}"`));
   assert.ok(!pricing.includes("service=website-care"));
   assert.ok(!pricing.includes("service=test-payment"));
   assert.ok(!pricing.includes("This website does not take payments."));

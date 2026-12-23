@@ -4,6 +4,8 @@ import { execFileSync } from "node:child_process";
 import { readFile, readdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { SETUP_TOTAL, SYSTEM } from "../assets/business.js";
+import { catalogItem } from "../assets/catalog.js";
+import { currentSlug } from "../assets/offer.js";
 import { pages, redirects, utilityPages } from "../src/pages.js";
 import { renderPage } from "../src/layout.js";
 
@@ -158,10 +160,12 @@ test("prices are GBP everywhere, and the med-spa figures match the service list"
 
   // The package price and care plan must appear on the med-spa page, the terms
   // and /pricing; the terms and /pricing also name every component price.
-  for (const target of [medSpa, terms, pricing]) {
+  // /pricing shows the New Year offer instead while that is on.
+  const onSale = catalogItem(currentSlug("growth-launch-package")).price;
+  for (const [target, price] of [[medSpa, SETUP_TOTAL], [terms, SETUP_TOTAL], [pricing, onSale]]) {
     assert.ok(
-      target.html.includes(money(SETUP_TOTAL)),
-      `${target.path} is missing the ${money(SETUP_TOTAL)} package price`,
+      target.html.includes(money(price)),
+      `${target.path} is missing the ${money(price)} package price`,
     );
     assert.ok(
       target.html.includes(`£${SYSTEM.care}`),

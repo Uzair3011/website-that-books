@@ -25,6 +25,7 @@ export default {
   description: "Your Veltra Media checkout was cancelled. No payment was taken.",
   noindex: true,
   bodyClass: "page-checkout",
+  offerBar: false,
   scripts: ["/assets/checkout.js"],
   body,
 };

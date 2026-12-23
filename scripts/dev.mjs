@@ -18,7 +18,7 @@ import { renderAdminPage } from "../src/admin.js";
 import { llmsTxt, sitemapXml } from "./seo-files.mjs";
 import { vendorFiles } from "./vendor.mjs";
 import { renderPage } from "../src/layout.js";
-import { notFoundPage, pageByPath, resolveRedirect } from "../src/pages.js";
+import { notFoundPage, pageByPath, resolveRedirect, temporaryRedirect } from "../src/pages.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const port = Number(process.env.PORT || 4174);
@@ -102,6 +102,11 @@ const server = createServer(async (req, res) => {
     const redirectTo = resolveRedirect(rawPath);
     if (redirectTo) {
       res.writeHead(308, { Location: redirectTo + url.search });
+      return res.end();
+    }
+    const temporaryTo = temporaryRedirect(pathname);
+    if (temporaryTo) {
+      res.writeHead(302, { Location: temporaryTo + url.search });
       return res.end();
     }
     if (!["GET", "HEAD"].includes(req.method)) {

@@ -4,13 +4,11 @@
 // market-wide price ranges are quoted: we only state prices we can stand behind.
 import { catalogItem } from "../../../assets/catalog.js";
 import { articlePage, checklist, price, table } from "../../article-page.js";
+import { PACKAGE, gbp, offerOn } from "../../offer.js";
 
-const growth = catalogItem("growth-launch-package");
-const separately = growth.includes.reduce((total, slug) => total + catalogItem(slug).price, 0);
 const care = catalogItem("website-care").price;
 const site = catalogItem("multi-page-website").price;
 const seo = catalogItem("local-seo-google-business-profile").price;
-const gbp = (amount) => `£${amount.toLocaleString("en-GB")}`;
 
 export default articlePage({
   slug: "how-much-does-a-website-cost",
@@ -95,7 +93,7 @@ export default articlePage({
           rows: [
             ["A new business testing one offer, or running ads to one service", `<a href="/landing-page-design">A one-page landing page</a>`, price("landing-page")],
             ["An established local business that needs a proper site and a Google profile", `Multi-page website (${price("multi-page-website")}) plus local SEO and Google Business Profile setup (${price("local-seo-google-business-profile")})`, gbp(site + seo)],
-            ["A business that also misses calls and loses track of enquiries", `The ${growth.name}: website, local SEO, AI receptionist and booking automation together`, `${gbp(growth.price)} (${gbp(separately)} if bought separately)`],
+            ["A business that also misses calls and loses track of enquiries", `The ${PACKAGE.link}: website, local SEO, AI receptionist and booking automation together`, `${gbp(PACKAGE.price)} (${gbp(PACKAGE.separately)} ${offerOn ? "" : "if "}bought separately)`],
           ],
         }),
         `<h3>Working out the first year</h3><p>Take the second example and add the optional care plan at its starting price: ${gbp(site + seo)} one-off, plus 12 × ${gbp(care)} = ${gbp(care * 12)}, gives ${gbp(site + seo + care * 12)} for the first year, before VAT and before your domain and email. In year two, if nothing else changes, the cost is the care plan alone. If you would rather look after the site yourself, the first-year cost is the one-off figure plus your own domain and hosting.</p>`,

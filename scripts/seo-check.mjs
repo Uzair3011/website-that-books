@@ -66,6 +66,7 @@ const KNOWN_JSON_LD_TYPES = new Set([
   "ListItem",
   "BreadcrumbList",
   "Service",
+  "Offer",
   "FAQPage",
   "Question",
   "Answer",
@@ -415,7 +416,7 @@ const SERVICE_PAGES = [
   "/crm-booking-automation",
   "/website-care",
 ];
-// The four services in the Growth Launch Package.
+// The four services in the Growth Launch Package, and in the New Year offer that replaces it.
 const MAIN_SERVICES = [
   "/web-design-middlesbrough",
   "/local-seo-middlesbrough",

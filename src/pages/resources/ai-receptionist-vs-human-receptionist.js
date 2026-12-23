@@ -13,6 +13,7 @@
 // assets/styles.css.
 import { catalogItem } from "../../../assets/catalog.js";
 import { articlePage, price } from "../../article-page.js";
+import { PACKAGE, gbp } from "../../offer.js";
 import { icon } from "../../site.js";
 
 const ncs = "https://nationalcareers.service.gov.uk/job-profiles/receptionist";
@@ -20,7 +21,6 @@ const answerPayg = "https://www.answer.co.uk/pay-as-you-go-call-answering-servic
 
 const service = catalogItem("ai-receptionist-website-chat");
 const setup = price("ai-receptionist-website-chat");
-const growth = catalogItem("growth-launch-package");
 
 // The three options, in the order of every block below.
 const OPTIONS = [
@@ -273,7 +273,7 @@ export default articlePage({
         `<div class="rv-price">
           <div class="rv-price-copy">
             <p>Our <a href="/ai-receptionist-middlesbrough">AI receptionist for local businesses</a> is ${setup} setup, excluding VAT. The AI provider charges for usage, which we pass on at cost with no mark-up, and the expected monthly figure is confirmed in writing before work starts.</p>
-            <p>It is also part of the ${growth.name} at ${price("growth-launch-package")}, with a website, local SEO and booking automation. It sits beside our other services on <a href="/pricing">the Veltra Media price list</a>.</p>
+            <p>It is also part of the ${PACKAGE.link} at ${gbp(PACKAGE.price)}, with a website, local SEO and booking automation. It sits beside our other services on <a href="/pricing">the Veltra Media price list</a>.</p>
           </div>
           ${priceCard}
         </div>`,

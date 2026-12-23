@@ -121,6 +121,7 @@ export default {
   description: "Pay for a Veltra Media service securely online with Stripe.",
   noindex: true,
   bodyClass: "page-checkout",
+  offerBar: false,
   scripts: enabled ? ["/assets/checkout.js"] : [],
   body,
 };

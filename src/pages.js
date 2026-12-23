@@ -1,5 +1,6 @@
 // Every public route in one place. The dev server, the production build and
 // the sitemap all read from this list, so a new page cannot be half-wired.
+import { OFFER, offerActive } from "../assets/offer.js";
 import about from "./pages/about.js";
 import areas from "./pages/areas.js";
 import checkout from "./pages/checkout.js";
@@ -19,6 +20,7 @@ import howItWorks from "./pages/how-it-works.js";
 import landingPages from "./pages/landing-page-design.js";
 import localSeo from "./pages/local-seo-middlesbrough.js";
 import medSpa from "./pages/med-spa-growth-system.js";
+import newYearOffer from "./pages/new-year-offer.js";
 import notFound from "./pages/not-found.js";
 import pricing from "./pages/pricing.js";
 import privacy from "./pages/privacy.js";
@@ -60,6 +62,8 @@ export const pages = [
   resources,
   ...articles,
   pricing,
+  // Published only while the offer is on, so the sitemap, llms.txt and chat follow the switch too.
+  ...(offerActive() ? [newYearOffer] : []),
   medSpa,
   privacy,
   cookiePolicy,
@@ -103,6 +107,14 @@ export const redirects = {
 
 /** Any other old /marketing-services/* page lands on the services overview. */
 export const redirectPrefixes = { "/marketing-services/": "/services" };
+
+/**
+ * The offer's address once the offer is over: a 302 to /pricing, because the offer may come back.
+ * On Vercel the page is then missing from the build, so the rewrite in vercel.json answers and
+ * api/status.js sends the redirect. The dev and preview servers call this instead.
+ */
+export const temporaryRedirect = (pathname, now = Date.now()) =>
+  pathname === OFFER.path && !offerActive(now) ? "/pricing" : null;
 
 /**
  * The 308s Vercel sends itself, before vercel.json redirects run (in this

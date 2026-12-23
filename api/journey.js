@@ -48,6 +48,7 @@ import {
   reminderEmail,
   welcomeEmail,
 } from "../lib/journey-emails.js";
+import { rebuildIfOfferEnded } from "../lib/offer-rebuild.js";
 import { findPayment } from "../lib/payments.js";
 import { paymentSettings } from "../lib/stripe.js";
 
@@ -222,6 +223,7 @@ function defaultDeps() {
     settings: paymentSettings,
     reviewUrl: () => httpsUrl(process.env.GOOGLE_REVIEW_URL),
     checkLink,
+    rebuild: rebuildIfOfferEnded,
     // Local testing only: JOURNEY_QUIET_HOURS=off sends reminders at night. Ignored on Vercel.
     quietHours: () => Boolean(process.env.VERCEL) || process.env.JOURNEY_QUIET_HOURS !== "off",
     now: Date.now,
@@ -419,7 +421,9 @@ export function createJourneyHandler(overrides = {}) {
       if (!deps.cron(req)) return res.status(401).json({ ok: false });
       if (!deps.configured()) return res.status(503).json({ ok: false });
       try {
-        return res.status(200).json({ ok: true, sent: await runDueEmails(deps) });
+        // Also puts the £499 package back on the pages once the New Year offer's last day is over.
+        const rebuilding = await deps.rebuild().catch(() => false);
+        return res.status(200).json({ ok: true, sent: await runDueEmails(deps), ...(rebuilding && { rebuilding }) });
       } catch {
         return res.status(502).json({ ok: false });
       }

@@ -1,5 +1,7 @@
 // Shared by the browser form, the form endpoints and the AI-agent lead endpoint, so every lead
 // is checked and stored the same way wherever it comes from.
+import { readUtm } from "./utm.js";
+
 export const serviceOptions = [
   "Website Design",
   "Local SEO + Google Business Profile",
@@ -114,5 +116,7 @@ export function validateCheckout(raw) {
   if (raw.terms !== true && raw.terms !== "on")
     errors.terms = "Please agree to the terms to continue.";
   data.terms = raw.terms === true || raw.terms === "on";
+  // Which advert the order came from, if the link said so. Never required, never an error.
+  data.utm = readUtm(raw.utm);
   return { data, errors, valid: Object.keys(errors).length === 0 };
 }

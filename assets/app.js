@@ -1,4 +1,5 @@
 import { SYSTEM, calculateOpportunity } from "./business.js";
+import { readUtm, withUtm } from "./utm.js";
 import { validateInquiry } from "./validation.js";
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -40,6 +41,21 @@ document.addEventListener("click", (event) => {
     closeMenu();
 });
 matchMedia("(min-width: 1121px)").addEventListener("change", closeMenu);
+// The New Year offer bar stays closed once closed (assets/init.js reads this before first paint).
+$("[data-offer-close]")?.addEventListener("click", () => {
+  document.documentElement.classList.add("offer-bar-closed");
+  try {
+    localStorage.setItem("veltra-offer-bar", "closed");
+  } catch {
+    /* Storage may be blocked: the bar is closed on this page only. */
+  }
+});
+// Campaign tags on an advert's link follow the visitor through the site to checkout.
+const utm = readUtm(new URLSearchParams(location.search));
+if (Object.keys(utm).length)
+  $$('a[href^="/"]:not([href^="//"])').forEach((link) => {
+    link.href = withUtm(link.getAttribute("href"), utm);
+  });
 // A package button carries the choice into the plan form's goal field.
 $$("[data-package]").forEach((link) =>
   link.addEventListener("click", () => {

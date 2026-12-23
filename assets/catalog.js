@@ -5,6 +5,8 @@
 //
 // Prices are whole pounds, excluding VAT, as published. `amountMinor` gives Stripe's pence.
 // Imported by the browser too, so nothing here may be secret.
+import { OFFER, currentSlug } from "./offer.js";
+
 export const CURRENCY = "GBP";
 
 const item = (fields) =>
@@ -14,6 +16,14 @@ const item = (fields) =>
     features: Object.freeze([]),
     ...fields,
   });
+
+// The four services sold together, as the Growth Launch Package or as the offer replacing it.
+const BUNDLE = Object.freeze([
+  "multi-page-website",
+  "local-seo-google-business-profile",
+  "ai-receptionist-website-chat",
+  "crm-booking-automation",
+]);
 
 export const CATALOG = Object.freeze([
   item({
@@ -120,12 +130,21 @@ export const CATALOG = Object.freeze([
     package: true,
     description:
       "Website, local SEO, AI receptionist and booking automation, set up together and connected.",
-    includes: Object.freeze([
-      "multi-page-website",
-      "local-seo-google-business-profile",
-      "ai-receptionist-website-chat",
-      "crm-booking-automation",
-    ]),
+    includes: BUNDLE,
+  }),
+  // Sold instead of the package while the offer is on. Its settings live in assets/offer.js. It
+  // stays in this list when the offer is off, because past orders still refer to it.
+  item({
+    slug: OFFER.slug,
+    name: OFFER.name,
+    href: OFFER.path,
+    price: OFFER.price,
+    unit: "one-off",
+    purchasable: true,
+    package: true,
+    description:
+      "A professional website, Google Business Profile and local SEO setup, an AI receptionist and website chat, and one dashboard for every enquiry.",
+    includes: BUNDLE,
   }),
   // Checks the whole payment flow for £1. The API only sells it with a Stripe test key and the
   // database refuses to record it as a live payment, so it can never charge a real card.
@@ -157,12 +176,24 @@ export const catalogItem = (slug) =>
 export const catalogItemByHref = (href) =>
   CATALOG.find((entry) => entry.href === href) || null;
 
+/** What a package's services cost bought one by one, and what buying them together saves. */
+export function packageSaving(entry) {
+  const separately = entry.includes.reduce((total, slug) => total + bySlug.get(slug).price, 0);
+  const saving = separately - entry.price;
+  // Rounded down, so the page never claims a bigger saving than the real one.
+  return { separately, saving, percent: Math.floor((saving / separately) * 100) };
+}
+
 /**
- * What the checkout lists in a given Stripe mode: the test item only exists in test mode, and a
- * hidden item (none today) is sold only to someone who has its direct link.
+ * What the checkout lists in a given Stripe mode: the test item only exists in test mode, a
+ * hidden item (none today) is sold only to someone who has its direct link, and only one of the
+ * Growth Launch Package and the offer replacing it is ever on sale.
  */
-export const purchasableItems = ({ testMode = false } = {}) =>
+export const purchasableItems = ({ testMode = false, now = Date.now() } = {}) =>
   CATALOG.filter(
     (entry) =>
-      entry.purchasable && !entry.hidden && (testMode || !entry.testOnly),
+      entry.purchasable &&
+      !entry.hidden &&
+      (testMode || !entry.testOnly) &&
+      currentSlug(entry.slug, now) === entry.slug,
   );

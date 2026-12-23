@@ -8115,3 +8115,281 @@ fieldset.field > legend,
 .book-call-aside h2 {
   font-size: 1.25rem;
 }
+
+/* ───────────────────────── New Year offer ─────────────────────────
+   The bar above the header, the yellow price tag and /new-year-offer. The
+   three colours are the advert's, so people recognise what they clicked on;
+   they are used nowhere else. src/offer.js holds the markup. */
+:root {
+  --offer-yellow: #ffd23f;
+  --offer-blue: #2a3bd6;
+  --offer-pink: #ff5f8f;
+}
+/* In the page's flow above the sticky header, so it scrolls away and never
+   covers anything. */
+.offer-bar {
+  display: flex;
+  align-items: center;
+  background: var(--offer-yellow);
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+.offer-bar a {
+  flex: 1;
+  padding: 9px 4px 9px var(--gutter);
+  font-weight: 600;
+  text-align: center;
+}
+.offer-bar a span {
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.offer-bar-close {
+  display: none;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  margin-right: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.js .offer-bar-close {
+  display: grid;
+}
+.offer-bar-close .icon {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.2;
+}
+.offer-bar :focus-visible {
+  outline-offset: -3px;
+}
+.offer-bar-closed .offer-bar,
+.offer-over .offer-bar,
+.offer-over .offer-home {
+  display: none;
+}
+@media (max-width: 759px) {
+  .offer-bar {
+    font-size: 0.8125rem;
+  }
+  .offer-bar a {
+    padding-block: 7px;
+    text-align: left;
+  }
+}
+
+/* The tag: cut top corners, a punched hole with a blue eyelet, and £199 far
+   larger than anything else on it. The outline is one clip-path, so the
+   shadow sits on the parent. */
+.price-tag {
+  container-type: inline-size;
+  width: 100%;
+  max-width: 440px;
+  margin-inline: auto;
+  filter: drop-shadow(0 22px 26px rgba(7, 19, 19, 0.22));
+}
+.price-tag-shape {
+  --cut: clamp(44px, 12vw, 64px);
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 26px clamp(10px, 5cqi, 24px) 30px;
+  background: var(--offer-yellow);
+  color: var(--text-primary);
+  text-align: center;
+  clip-path: polygon(
+    var(--cut) 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% calc(100% - 22px),
+    calc(100% - 1.7px) calc(100% - 13.6px),
+    calc(100% - 6.4px) calc(100% - 6.4px),
+    calc(100% - 13.6px) calc(100% - 1.7px),
+    calc(100% - 22px) 100%,
+    22px 100%,
+    13.6px calc(100% - 1.7px),
+    6.4px calc(100% - 6.4px),
+    1.7px calc(100% - 13.6px),
+    0 calc(100% - 22px),
+    0 var(--cut)
+  );
+}
+.price-tag-hole {
+  width: 30px;
+  height: 30px;
+  margin-bottom: 14px;
+  border: 7px solid var(--offer-blue);
+  border-radius: 50%;
+  background: var(--canvas);
+}
+.price-tag p {
+  max-width: none;
+  color: inherit;
+}
+.price-tag-was {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.price-tag .price-was {
+  color: inherit;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  text-decoration-color: var(--offer-pink);
+  text-decoration-thickness: 4px;
+}
+.price-tag .price-tag-now {
+  color: var(--offer-blue);
+  font-size: clamp(5rem, 36cqi, 9.5rem); /* sized to the tag, so it always fits */
+  font-weight: 800;
+  letter-spacing: -0.065em;
+  line-height: 0.95;
+}
+.price-tag .price-tag-saving {
+  margin-top: 12px;
+  padding: 7px clamp(12px, 4cqi, 18px);
+  border-radius: 999px;
+  background: var(--offer-pink);
+  color: var(--text-primary);
+  font-size: clamp(0.8125rem, 5cqi, 1.0625rem);
+  font-weight: 600;
+  line-height: 1.35;
+}
+.price-tag-saving b {
+  font-weight: 800;
+}
+.price-tag-ends {
+  margin-top: 8px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+/* /new-year-offer. On phones the heading and copy are tighter than on other
+   pages so the main button is on screen without scrolling. */
+@media (max-width: 759px) {
+  .breadcrumbs + .offer-hero {
+    padding-top: 0;
+  }
+  .offer-hero .hero-copy {
+    gap: 14px;
+  }
+  .offer-hero h1 {
+    font-size: clamp(2.1rem, 9.6vw, 2.75rem);
+  }
+  .offer-hero .lede {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .offer-hero .button-row {
+    width: 100%;
+    gap: 10px;
+  }
+  .offer-hero .btn {
+    flex: 1 1 100%;
+  }
+  /* Clear of the floating call and chat buttons on small phones. */
+  .offer-hero .btn.secondary {
+    flex: 0 1 auto;
+  }
+}
+.offer-items {
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.offer-items li {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 4px 18px;
+  padding-block: 24px;
+  border-bottom: 1px solid var(--line);
+}
+.offer-items .card-icon {
+  margin: 0;
+}
+.offer-items h3 {
+  margin-bottom: 6px;
+}
+.offer-items div p {
+  max-width: 60ch;
+  font-size: 1rem;
+}
+.offer-item-price {
+  grid-column: 2;
+  font-size: 0.9375rem;
+}
+.offer-item-price b {
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+@media (min-width: 760px) {
+  .offer-items li {
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 24px;
+  }
+  .offer-item-price {
+    grid-column: 3;
+    text-align: right;
+  }
+}
+.offer-sum {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 20px;
+  font-weight: 600;
+}
+.offer-sum b {
+  font-size: 1.375rem;
+  letter-spacing: -0.03em;
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+.offer-sum.is-offer {
+  padding-top: 8px;
+  font-size: 1.25rem;
+  color: var(--ink);
+}
+.offer-sum.is-offer b {
+  font-size: 2.25rem;
+  text-decoration: none;
+}
+.offer-small-print {
+  margin-top: 0;
+}
+
+/* The homepage section below the hero. */
+.offer-home-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  padding: clamp(24px, 4vw, 48px);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: var(--surface);
+  --canvas: var(--surface);
+}
+.offer-home-copy {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 16px;
+}
+.offer-home-copy .btn {
+  margin-top: 6px;
+}
+@media (min-width: 900px) {
+  .offer-home-card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+    gap: 56px;
+  }
+}

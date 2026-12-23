@@ -1,5 +1,6 @@
 import { planSection } from "../form.js";
 import { marquee } from "../marquee.js";
+import { homeOffer } from "../offer.js";
 import { projectCard } from "../project-cards.js";
 import { PROJECTS } from "../projects.js";
 import { REVIEWS } from "../reviews.js";
@@ -222,7 +223,7 @@ const body = `      <section class="hero hero-feature">
         </div>
       </section>
 
-${marquee(
+${homeOffer()}${marquee(
   HIGHLIGHTS.map((text) => `${icon("check")}${text}`),
   { label: "Veltra at a glance", duration: "54s", tone: "light" },
 )}

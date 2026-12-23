@@ -3,6 +3,8 @@
 // services table, and must match assets/catalog.js (what the page showed), or nothing is charged.
 import { randomUUID } from "node:crypto";
 import { amountMinor, catalogItem } from "../assets/catalog.js";
+import { OFFER, currentSlug } from "../assets/offer.js";
+import { withUtm } from "../assets/utm.js";
 import { validateCheckout } from "../assets/validation.js";
 import {
   createRateLimiter,
@@ -33,6 +35,17 @@ const unknownService = {
   message: "That service can’t be bought online. Please choose another.",
 };
 
+// The offer closed while its page was still open. The customer agreed to the offer price, so they
+// are told the new one instead of being charged it.
+const offerEnded = () => {
+  const item = catalogItem(OFFER.replaces);
+  return {
+    ok: false,
+    code: "offer_ended",
+    message: `The New Year offer has ended, and you have not been charged. The same services are now the ${item.name} at £${item.price}, excluding VAT. Check the price, then continue if you’re happy with it.`,
+  };
+};
+
 // Stripe needs absolute return URLs. They are built from SITE_URL, never from request headers.
 export function siteOrigin(value = process.env.SITE_URL) {
   try {
@@ -45,6 +58,7 @@ export function siteOrigin(value = process.env.SITE_URL) {
 }
 
 export function checkoutSessionParams({ paymentId, item, service, customer, origin, settings, now }) {
+  const utm = customer.utm || {};
   return {
     mode: "payment",
     client_reference_id: paymentId,
@@ -69,15 +83,15 @@ export function checkoutSessionParams({ paymentId, item, service, customer, orig
         ...(settings.taxRate && { tax_rates: [settings.taxRate] }),
       },
     ],
-    metadata: { payment_id: paymentId, service: item.slug },
+    metadata: { payment_id: paymentId, service: item.slug, ...utm },
     payment_intent_data: {
       description: `Veltra Media: ${service.name}`,
       // Stripe emails its receipt here once the payment succeeds (live mode only).
       receipt_email: customer.email,
-      metadata: { payment_id: paymentId, service: item.slug },
+      metadata: { payment_id: paymentId, service: item.slug, ...utm },
     },
     success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${origin}/checkout/cancelled?service=${encodeURIComponent(item.slug)}`,
+    cancel_url: origin + withUtm(`/checkout/cancelled?service=${encodeURIComponent(item.slug)}`, utm),
   };
 }
 
@@ -111,8 +125,13 @@ export function createCheckoutHandler({
       if (limited) return sendRateLimited(res, retryAfter);
     }
 
+    // The offer stands in for the Growth Launch Package while it is on, whichever of the two a page
+    // or an old link asked for, so nobody pays the higher price. Once it ends it cannot be bought.
+    const slug = currentSlug(data.service, now());
+    if (data.service === OFFER.slug && slug !== OFFER.slug)
+      return res.status(409).json(offerEnded());
     // The test item is only sold with a test key; with a live key it does not exist.
-    const item = catalogItem(data.service);
+    const item = catalogItem(slug);
     if (!item?.purchasable || (item.testOnly && !config.testMode))
       return res.status(404).json(unknownService);
 
@@ -174,6 +193,7 @@ export function createCheckoutHandler({
           termsVersion: TERMS_VERSION,
           termsAcceptedAt: new Date(stamp).toISOString(),
           expiresAt: new Date(session.expires_at * 1000).toISOString(),
+          ...(Object.keys(data.utm).length && { utm: data.utm }),
         },
       });
     } catch {

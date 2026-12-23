@@ -4,7 +4,7 @@
 // mirrors vercel.json plus cleanUrls/trailingSlash). No API routes, no apex host.
 // Usage: npm run build && npm run preview  →  http://localhost:4175
 import { createServer } from "node:http";
-import { resolveRedirect } from "../src/pages.js";
+import { resolveRedirect, temporaryRedirect } from "../src/pages.js";
 import { readFile } from "node:fs/promises";
 import { extname, resolve } from "node:path";
 import { brotliCompressSync, gzipSync } from "node:zlib";
@@ -51,6 +51,11 @@ createServer(async (req, res) => {
   const redirectTo = resolveRedirect(pathname);
   if (redirectTo) {
     res.writeHead(308, { Location: redirectTo + url.search });
+    return res.end();
+  }
+  const temporaryTo = temporaryRedirect(pathname);
+  if (temporaryTo) {
+    res.writeHead(302, { Location: temporaryTo + url.search });
     return res.end();
   }
   for (const rule of config.headers)

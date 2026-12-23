@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { OFFER } from "../../assets/offer.js";
+import { PACKAGE, offerOn } from "../../src/offer.js";
 
 const ROUTES = [
   "/",
@@ -23,6 +25,7 @@ const ROUTES = [
   "/web-design-teesside",
   "/google-business-profile",
   "/website-care",
+  ...(offerOn ? [OFFER.path] : []),
 ];
 
 const UNBRANDED_TITLES = new Set(["/google-business-profile"]);
@@ -540,7 +543,7 @@ test("content, honest standard pricing, and navigation survive without JavaScrip
   await page.goto(at("/pricing"));
   await expect(page.locator(".price-card")).toHaveCount(7);
   await expect(page.locator(".bundle .price-was")).toContainText("£676");
-  await expect(page.locator(".bundle .price-flag")).toContainText("Save 26%");
+  await expect(page.locator(".bundle .price-flag")).toContainText(`Save ${PACKAGE.percent}%`);
   await page.goto(at("/med-spa-growth-system"));
   // The system price is static content, so it survives without JavaScript.
   await expect(page.locator("[data-setup-price]")).toHaveText("£499");

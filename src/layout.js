@@ -2,6 +2,7 @@
 // production build call this, so every route ships identical chrome.
 import { voiceConfigured } from "../api/voice.js";
 import { asset } from "./asset-version.js";
+import { offerBar, offerHtmlAttributes } from "./offer.js";
 import {
   SITE,
   breadcrumbNav,
@@ -37,6 +38,10 @@ export function renderPage(
     ogImage = SOCIAL_CARD,
     // "website" for pages, "article" for blog posts.
     ogType = "website",
+    // The New Year offer's bar. Off on the offer's own page and in checkout.
+    offerBar: showOfferBar = true,
+    // Replaces "Get a plan" in the phone bar: { href, label }.
+    mobileCta,
   },
   // The chat and AI-call buttons only ship when their services are configured to answer.
   {
@@ -61,7 +66,7 @@ export function renderPage(
     .join("\n    ");
 
   return `<!doctype html>
-<html lang="en-GB">
+<html lang="en-GB"${offerHtmlAttributes}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -106,12 +111,13 @@ export function renderPage(
   </head>
   <body${bodyClass ? ` class="${bodyClass}"` : ""}>
     <a class="skip-link" href="#main">Skip to content</a>
+    ${showOfferBar ? offerBar() : ""}
     ${header(path)}
     <main id="main">
 ${breadcrumb ? `    ${breadcrumbNav(breadcrumb)}\n` : ""}${body}
     </main>
     ${footer()}
-    ${mobileBar()}
+    ${mobileBar(mobileCta)}
   </body>
 </html>
 `;

@@ -79,6 +79,7 @@ export default {
   description: "Your Veltra Media order: what happens next, your onboarding form and how to reach us.",
   noindex: true,
   bodyClass: "page-checkout",
+  offerBar: false,
   scripts: ["/assets/checkout.js"],
   body,
 };

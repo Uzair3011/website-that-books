@@ -15,6 +15,7 @@
 // body.page-ag in assets/styles.css.
 import { catalogItem } from "../../../assets/catalog.js";
 import { articlePage, checklist, lineIcon, price } from "../../article-page.js";
+import { PACKAGE, gbp } from "../../offer.js";
 import { icon } from "../../site.js";
 
 const ICONS = {
@@ -37,7 +38,6 @@ const ICONS = {
 
 const receptionist = catalogItem("ai-receptionist-website-chat");
 const booking = catalogItem("crm-booking-automation");
-const growth = catalogItem("growth-launch-package");
 
 // The short answer's two rows of chips: what suits an agent, what stays with a person.
 const chips = (items, extra = "") => `<ul class="ag-chips${extra}">${items.map((c) => `<li>${c}</li>`).join("")}</ul>`;
@@ -353,7 +353,7 @@ export default articlePage({
       body: [
         `Both are a fixed setup fee, excluding VAT, as on <a href="/pricing">our published price list</a>: the <a href="/ai-receptionist-middlesbrough">AI receptionist for calls and chat</a>, and <a href="/crm-booking-automation">booking and follow-up automation for small businesses</a>.`,
         prices,
-        `The AI provider’s usage for the receptionist is passed on at cost, with no mark-up, and the expected monthly figure is confirmed in writing before work starts. Both are also part of the ${growth.name} at ${price("growth-launch-package")}, with a website and local SEO.`,
+        `The AI provider’s usage for the receptionist is passed on at cost, with no mark-up, and the expected monthly figure is confirmed in writing before work starts. Both are also part of the ${PACKAGE.name} at ${gbp(PACKAGE.price)}, with a website and local SEO.`,
       ],
     },
     {

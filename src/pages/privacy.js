@@ -11,7 +11,7 @@ const body = `      <section class="hero">
         <div class="container narrow">
           <p class="eyebrow">Privacy</p>
           <h1>Privacy policy</h1>
-          <p class="lede"><strong>Your information, handled with care.</strong> Last updated 19 November 2026. This page explains the information used by the Veltra Media website: its audit and enquiry forms, call booking, online payments, the client onboarding form, the chat assistant and the AI voice assistant.</p>
+          <p class="lede"><strong>Your information, handled with care.</strong> Last updated 24 December 2026. This page explains the information used by the Veltra Media website: its audit and enquiry forms, call booking, online payments, the client onboarding form, the chat assistant and the AI voice assistant.</p>
         </div>
       </section>
 
@@ -34,7 +34,7 @@ const body = `      <section class="hero">
 ${
   payOnline
     ? `            <h2>Online payments</h2>
-            <p>When you buy a service online, you give us your name, email address and, optionally, your business name, and you pay on a checkout page run by Stripe. Stripe collects your card or bank details directly; we never receive or store them. Stripe tells us the outcome, the amount, and the name, email address and phone number you gave at checkout, and we keep that record of your purchase in our Supabase database so we can deliver the service, answer questions and meet our accounting obligations. Stripe processes your payment as an independent controller under its own privacy policy, and may process data in the United States.</p>
+            <p>When you buy a service online, you give us your name, email address and, optionally, your business name, and you pay on a checkout page run by Stripe. Stripe collects your card or bank details directly; we never receive or store them. Stripe tells us the outcome, the amount, and the name, email address and phone number you gave at checkout, and we keep that record of your purchase in our Supabase database so we can deliver the service, answer questions and meet our accounting obligations. If you reached us from an advert whose link names the campaign, that campaign name is saved with your order, here and with Stripe, so we can see which adverts work. Stripe processes your payment as an independent controller under its own privacy policy, and may process data in the United States.</p>
 
 `
     : ""

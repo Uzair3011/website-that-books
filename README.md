@@ -191,6 +191,31 @@ package's struck-through "bought separately" figure (£676) and saving are
 computed from the included services' own prices; `npm test` fails if a
 struck-through price is anything else.
 
+### The New Year offer
+
+`assets/offer.js` holds every setting: the switch, the last day, the name and the price. While the
+offer is on it replaces the Growth Launch Package on every page and at checkout, adds the bar at the
+top of the site and the homepage section, and publishes `/new-year-offer`. The "bought separately"
+price, the saving and the percentage are worked out from the services' own prices.
+
+| To do this | Change in `assets/offer.js` | Then |
+| --- | --- | --- |
+| Switch it off | `enabled: false` | deploy |
+| Set the last day | `endDate: "2027-01-31"` (blank = no date shown anywhere) | deploy |
+| Change the price or name | `price` / `name` | `npm run db:setup`, `node scripts/offer-card.mjs`, deploy |
+
+Off, or after the last day (UK time): the £499 package returns on the pages and at checkout, the bar
+and homepage section go, `/new-year-offer` leaves the sitemap and gives a 302 to `/pricing`, and a
+checkout that still asks for the offer is refused and shown the package instead.
+
+Checkout and the bar switch at midnight on their own. The pages are static, so they need one new
+build: add a Vercel deploy hook (Settings → Git → Deploy Hooks, branch `main`) as
+`VERCEL_DEPLOY_HOOK_URL` and the hourly job asks for it, otherwise redeploy by hand that morning.
+The AI phone assistant keeps its own copy of the prices: run `npm run voice:agent` after the offer
+starts and again after it ends.
+
+`/terms` and `/med-spa-growth-system` do not follow the switch: they still quote the £499 package.
+
 `/med-spa-growth-system` has **no price of its own**. It is the £499 Growth
 Launch Package — multi-page website £179, local SEO + Google Business Profile
 £99, AI receptionist + website chat £199, CRM/booking/follow-up £199 — defined
