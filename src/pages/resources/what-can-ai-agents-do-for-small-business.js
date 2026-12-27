@@ -353,7 +353,7 @@ export default articlePage({
       body: [
         `Both are a fixed setup fee, excluding VAT, as on <a href="/pricing">our published price list</a>: the <a href="/ai-receptionist-middlesbrough">AI receptionist for calls and chat</a>, and <a href="/crm-booking-automation">booking and follow-up automation for small businesses</a>.`,
         prices,
-        `The AI provider’s usage for the receptionist is passed on at cost, with no mark-up, and the expected monthly figure is confirmed in writing before work starts. Both are also part of the ${PACKAGE.name} at ${gbp(PACKAGE.price)}, with a website and local SEO.`,
+        `The AI provider’s usage for the receptionist is passed on at cost, with no mark-up, and the expected monthly figure is confirmed in writing before work starts. Both are also part of the ${PACKAGE.name} at ${gbp(PACKAGE.price)}, with a website and local SEO${PACKAGE.plusExtras}.`,
       ],
     },
     {

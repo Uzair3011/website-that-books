@@ -32,7 +32,7 @@ const FAQS = [
   },
   {
     q: "Is a care plan required?",
-    a: "<p>No. Care is optional and starts at £49 a month for hosting, updates, backups, monitoring and support. If you would rather manage the site yourself, we will explain the handover and you can walk away with it.</p>",
+    a: `<p>No. Care is optional and starts at £49 a month for hosting, updates, backups, monitoring and support. If you would rather manage the site yourself, we will explain the handover and you can walk away with it.${offerOn ? ` With the ${PACKAGE.name}, the first 3 months are free, and we won’t charge you after that unless you choose to continue.` : ""}</p>`,
   },
   {
     q: "Are there third-party costs on top?",
@@ -112,6 +112,12 @@ const bundleCard = `<article class="price-card featured bundle" id="bundle">
   <div class="bundle-receipt">
     <p class="bundle-label">What is included</p>
     <ul>${bundle.components.map((c) => `<li>${icon("check")}<span>${c.name}</span><b>${gbp(c.price)}</b></li>`).join("")}</ul>
+    ${
+      bundle.extras.length
+        ? `<p class="bundle-label bundle-extras">Also included at no extra cost</p>
+    <ul>${bundle.extras.map((extra) => `<li>${icon("check")}<span>${extra.label}</span></li>`).join("")}</ul>`
+        : ""
+    }
     <p class="bundle-sum"><span>Bought separately</span><b>${gbp(bundle.separately)}</b></p>
     <p class="bundle-sum is-package"><span>${bundle.name}</span><b>${gbp(bundle.price)}</b></p>
   </div>

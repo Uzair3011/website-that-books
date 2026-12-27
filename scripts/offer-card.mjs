@@ -3,7 +3,7 @@
 // price or the services change:  node scripts/offer-card.mjs
 import { readFile } from "node:fs/promises";
 import { chromium } from "@playwright/test";
-import { OFFER_HEADING, offerSaving, priceTag } from "../src/offer.js";
+import { EXTRAS_TEXT, OFFER_HEADING, offerSaving, priceTag } from "../src/offer.js";
 
 const file = (path) => new URL(`../${path}`, import.meta.url);
 const font = (await readFile(file("assets/fonts/manrope-latin.woff2"))).toString("base64");
@@ -17,10 +17,10 @@ body{width:1200px;height:630px;margin:0;overflow:hidden;background:var(--canvas)
 .card-out .brand{display:flex;align-items:center;gap:16px;margin-bottom:44px;font-size:34px;font-weight:600;letter-spacing:-.03em;color:var(--ink)}
 .card-out .brand i{display:grid;place-items:center;width:60px;height:60px;border-radius:16px;background:var(--bg-dark);color:var(--accent-lime);font-style:normal;font-weight:800;font-size:30px}
 .card-out h1{margin:0;font-size:74px;line-height:1.08}
-.card-out p.what{max-width:none;margin:28px 0 0;font-size:27px;line-height:1.4;color:var(--body)}
+.card-out p.what{max-width:none;margin:24px 0 0;font-size:24px;line-height:1.4;color:var(--body)}
 .price-tag-ends{display:none}
 </style></head><body><div class="card-out"><div><div class="brand"><i>V</i>Veltra Media</div>
-<h1>${OFFER_HEADING}</h1><p class="what">Website, Google Business Profile, AI receptionist and one dashboard</p></div>
+<h1>${OFFER_HEADING}</h1><p class="what">Website, Google Business Profile, AI receptionist and one dashboard. ${EXTRAS_TEXT}</p></div>
 ${priceTag()}</div></body></html>`;
 
 const browser = await chromium.launch();

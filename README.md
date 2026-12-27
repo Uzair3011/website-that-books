@@ -204,6 +204,10 @@ price, the saving and the percentage are worked out from the services' own price
 | Set the last day | `endDate: "2027-01-31"` (blank = no date shown anywhere) | deploy |
 | Change the price or name | `price` / `name` | `npm run db:setup`, `node scripts/offer-card.mjs`, deploy |
 
+The free extras (logo, social pages, business email, 3 months of Website Care) are listed once, as
+`extras` on the offer's entry in `assets/catalog.js`. They have no price and never count towards the
+saving. Checkout takes one payment and keeps no card, so Website Care cannot start charging by itself.
+
 Off, or after the last day (UK time): the £499 package returns on the pages and at checkout, the bar
 and homepage section go, `/new-year-offer` leaves the sitemap and gives a 302 to `/pricing`, and a
 checkout that still asks for the offer is refused and shown the package instead.

@@ -84,19 +84,20 @@ if (form) {
     $("#summary-description").textContent = item
       ? item.description
       : "Pick a service above to see exactly what is included and what you pay.";
-    const list = $("#summary-features");
-    list.replaceChildren(
-      ...(item?.package
-        ? item.includes.map((slug) => catalogItem(slug).name)
-        : item?.features || []
-      ).map((text) => {
+    const ticks = (texts) =>
+      texts.map((text) => {
         const li = document.createElement("li");
         li.innerHTML =
           '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>';
         li.append(Object.assign(document.createElement("span"), { textContent: text }));
         return li;
-      }),
+      });
+    $("#summary-features").replaceChildren(
+      ...ticks(item?.package ? item.includes.map((slug) => catalogItem(slug).name) : item?.features || []),
     );
+    const extras = item?.extras || [];
+    $("#summary-extras").hidden = !extras.length;
+    $("#summary-extras .tick-list").replaceChildren(...ticks(extras.map((extra) => extra.label)));
     const price = item ? gbp(amountMinor(item)) : "–";
     $("#summary-price").textContent = item ? `${price} ${unitLabel(item)}` : "–";
     $("#summary-total").textContent = price;

@@ -43,6 +43,13 @@ export const OFFER_ITEMS = [
 if (OFFER_ITEMS.map((item) => item.slug).join() !== offerItem.includes.join())
   throw new Error("src/offer.js must describe exactly the services the offer includes.");
 
+// Included on top at no added cost, from the catalogue. Never priced and never part of the saving.
+export const OFFER_EXTRAS = offerItem.extras;
+const carePrice = gbp(catalogItem("website-care").price);
+export const EXTRAS_TEXT = "Logo, social pages, business email and 3 months of website care included.";
+/** Website Care never starts charging by itself: checkout takes one payment and keeps no card. */
+export const CARE_TERMS = `Your first 3 months of Website Care are free. After that it’s optional, from ${carePrice} a month, and we won’t charge you unless you choose to continue.`;
+
 /**
  * The bundle on sale today: the offer while it is on, otherwise the Growth Launch Package.
  * /pricing and the articles that mention the package read it, so they switch together.
@@ -53,6 +60,11 @@ export const PACKAGE = {
   name: current.name,
   price: current.price,
   ...packageSaving(current),
+  extras: current.extras,
+  // Finishes an article's sentence listing the services: the offer's extras, or nothing.
+  plusExtras: current.extras.length
+    ? ", plus a logo, social pages, business email and 3 months of free website care"
+    : "",
   // The name as it appears in an article: a link to the offer page while there is one.
   link: offerOn ? `<a href="${OFFER.path}">${current.name}</a>` : current.name,
 };
@@ -63,7 +75,7 @@ export const buyLabel = `Get it for ${gbp(OFFER.price)}`;
 
 // Both are the wording of the advert, so a visitor sees the same offer they clicked on.
 export const OFFER_HEADING = `Get online this New Year for ${gbp(OFFER.price)}`;
-export const OFFER_TEXT = `A professional website, your Google Business Profile, an AI receptionist and one dashboard for every enquiry. Bought separately, that’s ${gbp(offerSaving.separately)}.`;
+export const OFFER_TEXT = `A professional website, your Google Business Profile, an AI receptionist and one dashboard for every enquiry. ${EXTRAS_TEXT}`;
 
 /**
  * The slim bar above the header. It is part of the page's HTML, so nothing moves when it appears;

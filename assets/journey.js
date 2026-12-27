@@ -84,10 +84,13 @@ export function scopeFor(slug) {
   const item = catalogItem(slug);
   if (!item) return [];
   if (!item.package) return [{ name: item.name, features: [...item.features] }];
-  return item.includes.map((part) => {
+  const scope = item.includes.map((part) => {
     const included = catalogItem(part);
     return { name: included.name, features: [...included.features] };
   });
+  if (item.extras.length)
+    scope.push({ name: "Also included at no extra cost", features: item.extras.map((extra) => extra.label) });
+  return scope;
 }
 
 // Prefilled in the go-live form. The admin checks and edits these before the handover email goes.
@@ -116,6 +119,13 @@ export function runningCostsFor(slug) {
   if (parts.some((part) => ["landing-page", "multi-page-website"].includes(part)))
     lines.push(...RUNNING_COSTS.website);
   for (const part of parts) lines.push(...(RUNNING_COSTS[part] || []));
+  // The offer's free months, so the handover email never suggests care is already being charged.
+  if (item.extras.length)
+    return lines.map((line) =>
+      line.startsWith("Website care (optional)")
+        ? `Website care: free for your first 3 months. After that it’s optional, from £${catalogItem("website-care").price} a month, and we won’t charge you unless you choose to continue.`
+        : line,
+    );
   return lines;
 }
 

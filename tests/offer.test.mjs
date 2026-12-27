@@ -9,6 +9,8 @@ import { readUtm, withUtm } from "../assets/utm.js";
 import { validateCheckout } from "../assets/validation.js";
 import { createCheckoutHandler } from "../api/checkout.js";
 import status from "../api/status.js";
+import { runningCostsFor, scopeFor } from "../assets/journey.js";
+import { voiceKnowledge } from "../lib/site-knowledge.js";
 import { rebuildIfOfferEnded } from "../lib/offer-rebuild.js";
 import { paymentSettings } from "../lib/stripe.js";
 
@@ -153,7 +155,11 @@ test("/new-year-offer carries the agreed copy, buttons and structured data", asy
   const words = text(page);
   for (const part of [
     "Get online this New Year for £199",
-    "A professional website, your Google Business Profile, an AI receptionist and one dashboard for every enquiry. Bought separately, that’s £676.",
+    "A professional website, your Google Business Profile, an AI receptionist and one dashboard for every enquiry. Logo, social pages, business email and 3 months of website care included.",
+    "Also included at no extra cost",
+    "No. Your first 3 months of Website Care are free. After that it’s optional, from £49 a month, and we won’t charge you unless you choose to continue. AI usage is charged at cost.",
+    "What if I already have a logo, social pages or email?",
+    "We’ll use what you have and only set up what’s missing.",
     "You save £477. One-off price.",
     "Local business",
     "New business",
@@ -163,7 +169,7 @@ test("/new-year-offer carries the agreed copy, buttons and structured data", asy
     "Do I own the website?",
     "I only sell online. Is this for me?",
     "I already have a website. Can I still get this?",
-    "Price excludes VAT. Domain name and AI usage are charged at cost and confirmed in writing before work starts. Google verifies Business Profiles before they go live.",
+    "Price excludes VAT. Domain name and AI usage are charged at cost and confirmed in writing before work starts. Google verifies Business Profiles before they go live. Your first 3 months of Website Care are free. After that it’s optional, from £49 a month, and we won’t charge you unless you choose to continue.",
   ])
     assert.ok(words.includes(part), part);
   assert.ok(!words.includes("Offer ends"));
@@ -196,6 +202,47 @@ test("an end date appears on the offer page, in its data and nowhere as a countd
   assert.ok(page.includes(`"priceValidUntil":"${STATES.dated.endDate}"`));
   assert.ok(html["/"].includes(`data-offer-ends="${STATES.dated.endDate}"`));
   assert.doesNotMatch(text(page), /countdown|hurry|hours left|days left/i);
+});
+
+test("the four extras are the same everywhere, unpriced, and only in this offer", async () => {
+  const offer = catalogItem(OFFER.slug);
+  assert.deepEqual(offer.extras.map((extra) => extra.name), ["Logo", "Social pages", "Business email", "3 months of Website Care free"]);
+  assert.deepEqual(CATALOG.filter((item) => item.extras.length).map((item) => item.slug), [OFFER.slug]);
+  // The only price near them is what optional care costs later.
+  for (const { name, text: line, label } of offer.extras)
+    assert.deepEqual(`${name} ${line} ${label}`.match(/£\d+/g) || [], name.includes("Care") ? ["£49", "£49"] : []);
+
+  const { html, chat } = await site("on");
+  const page = text(html["/new-year-offer"]);
+  for (const { name, text: line } of offer.extras) assert.ok(page.includes(name) && page.includes(line), name);
+  const [services, extras, totals] = ["Professional website, up to five pages", "Also included at no extra cost", "All four bought separately"].map((part) => page.indexOf(part));
+  assert.ok(services < extras && extras < totals);
+  const summary = "Logo, social pages, business email and 3 months of website care included.";
+  for (const path of ["/", "/new-year-offer"]) assert.ok(text(html[path]).includes(summary), path);
+  const pricing = text(html["/pricing"]);
+  for (const { label } of offer.extras) assert.ok(pricing.includes(label), label);
+  for (const path of Object.keys(html).filter((path) => path.startsWith("/resources/") && text(html[path]).includes(OFFER.name)))
+    assert.ok(text(html[path]).includes("plus a logo, social pages, business email and 3 months of free website care"), path);
+  assert.ok(html["/new-year-offer"].includes(`content="Website, Google Business Profile, AI receptionist and dashboard for £199 ex VAT. ${summary}"`));
+  assert.ok(html["/new-year-offer"].includes(`"description":"${offer.description} One-off price, excluding VAT."`));
+  // What the chat and voice assistants know, and what the order email lists.
+  for (const knowledge of [chat, voiceKnowledge()]) if (offerActive()) for (const { name } of offer.extras) assert.ok(knowledge.includes(name), name);
+  assert.deepEqual(scopeFor(OFFER.slug).at(-1), { name: "Also included at no extra cost", features: offer.extras.map((extra) => extra.label) });
+  assert.equal(scopeFor(OFFER.replaces).length, 4);
+  assert.match(runningCostsFor(OFFER.slug).join(" "), /free for your first 3 months.*won’t charge you unless you choose to continue/);
+  assert.doesNotMatch(runningCostsFor(OFFER.replaces).join(" "), /first 3 months/);
+  for (const state of ["off", "ended"])
+    for (const [path, off] of Object.entries((await site(state)).html))
+      assert.doesNotMatch(text(off), /3 months of (free )?website care|at no extra cost .*Logo/i, `${state} ${path}`);
+});
+
+test("free Website Care can never turn into a charge", async () => {
+  // One payment, no subscription, and no card kept for later.
+  const { calls } = await buy({ service: OFFER.replaces });
+  const session = calls.stripe[0];
+  assert.equal(session.mode, "payment");
+  assert.equal(session.line_items.length, 1);
+  assert.doesNotMatch(JSON.stringify(session), /setup_future_usage|subscription|recurring|save_payment_method/);
 });
 
 // ── Pages once it is off ───────────────────────────────────────────────────

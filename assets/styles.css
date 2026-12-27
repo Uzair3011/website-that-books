@@ -8340,6 +8340,51 @@ fieldset.field > legend,
     text-align: right;
   }
 }
+.offer-extras {
+  padding-block: 24px;
+  border-bottom: 1px solid var(--line);
+}
+.offer-extras ul {
+  display: grid;
+  gap: 14px 32px;
+  margin-top: 16px;
+  list-style: none;
+}
+.offer-extras li {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 12px;
+}
+.offer-extras .icon {
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
+  color: var(--ink);
+  stroke-width: 2.4;
+}
+.offer-extras li p {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.offer-extras b {
+  display: block;
+  font-weight: 600;
+  color: var(--ink);
+}
+@media (min-width: 760px) {
+  .offer-extras ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* The same extras in the /pricing card and the checkout summary. */
+.bundle-extras {
+  margin-top: 20px;
+}
+.checkout-extras {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
 .offer-sum {
   display: flex;
   align-items: baseline;

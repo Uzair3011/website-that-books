@@ -4,6 +4,9 @@
 import { catalogItem } from "../../assets/catalog.js";
 import { OFFER } from "../../assets/offer.js";
 import {
+  CARE_TERMS,
+  EXTRAS_TEXT,
+  OFFER_EXTRAS,
   OFFER_HEADING,
   OFFER_ITEMS,
   OFFER_TEXT,
@@ -46,7 +49,7 @@ const FAQS = [
   },
   {
     q: "Do I have to pay every month?",
-    a: `<p>There’s no monthly plan you have to join. <a href="/website-care">Website Care</a> is optional, from ${gbp(catalogItem("website-care").price)} a month. AI usage is charged at cost.</p>`,
+    a: `<p>No. ${CARE_TERMS.replace("Website Care", '<a href="/website-care">Website Care</a>')} AI usage is charged at cost.</p>`,
   },
   {
     q: "Do I own the website?",
@@ -59,6 +62,10 @@ const FAQS = [
   {
     q: "I already have a website. Can I still get this?",
     a: "<p>Yes. We’ll build you a new one as part of the package.</p>",
+  },
+  {
+    q: "What if I already have a logo, social pages or email?",
+    a: "<p>We’ll use what you have and only set up what’s missing.</p>",
   },
 ];
 
@@ -114,6 +121,12 @@ ${OFFER_ITEMS.map(
             </li>`,
 ).join("\n")}
           </ul>
+          <div class="offer-extras">
+            <h3>Also included at no extra cost</h3>
+            <ul>
+${OFFER_EXTRAS.map((extra) => `              <li>${icon("check")}<p><b>${extra.name}</b><span>${extra.text}</span></p></li>`).join("\n")}
+            </ul>
+          </div>
           <p class="offer-sum"><span>All four bought separately</span><b>${gbp(offerSaving.separately)}</b></p>
           <p class="offer-sum is-offer"><span>${OFFER.name}</span><b>${gbp(OFFER.price)}</b></p>
         </div>
@@ -153,27 +166,27 @@ ${faqSection(FAQS, { heading: "Questions about the offer", eyebrow: "Offer FAQ" 
 
 ${finalCta({
   heading: "Ready to get online?",
-  body: `Your website, Google Business Profile, AI receptionist and dashboard, for ${gbp(OFFER.price)} one-off.`,
+  body: `Your website, Google Business Profile, AI receptionist and dashboard, for ${gbp(OFFER.price)} one-off. ${EXTRAS_TEXT}`,
   primary: buyLabel,
   href: buyHref,
 })}
 
       <section class="section tight" aria-label="Small print">
         <div class="container">
-          <p class="disclosure offer-small-print">Price excludes VAT. Domain name and AI usage are charged at cost and confirmed in writing before work starts. Google verifies Business Profiles before they go live.${endLabel ? ` Offer ends ${endLabel}.` : ""}</p>
+          <p class="disclosure offer-small-print">Price excludes VAT. Domain name and AI usage are charged at cost and confirmed in writing before work starts. Google verifies Business Profiles before they go live. ${CARE_TERMS}${endLabel ? ` Offer ends ${endLabel}.` : ""}</p>
         </div>
       </section>`;
 
 export default {
   path: OFFER.path,
   title: `New Year Offer: Website, Google & AI for ${gbp(OFFER.price)} | Veltra Media`,
-  description: `Get online this New Year for ${gbp(OFFER.price)}: website, Google Business Profile, AI receptionist and one enquiry dashboard. ${gbp(offerSaving.separately)} bought separately. Excludes VAT.`,
+  description: `Website, Google Business Profile, AI receptionist and dashboard for ${gbp(OFFER.price)} ex VAT. Logo, social pages, business email and 3 months of website care included.`,
   // Drawn from the same settings by scripts/offer-card.mjs; run it again if the price changes.
   ogImage: {
     src: "/assets/offer-card.png",
     width: 1200,
     height: 630,
-    alt: `Get online this New Year for ${gbp(OFFER.price)}: website, Google Business Profile, AI receptionist and one dashboard. ${gbp(offerSaving.separately)} bought separately.`,
+    alt: `Get online this New Year for ${gbp(OFFER.price)}: website, Google Business Profile, AI receptionist and one dashboard, with logo, social pages, business email and 3 months of website care included. ${gbp(offerSaving.separately)} bought separately.`,
   },
   // The bar would only link to this page; the phone bar carries the offer's own button instead.
   offerBar: false,

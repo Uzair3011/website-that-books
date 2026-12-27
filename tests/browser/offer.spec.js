@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { catalogItem } from "../../assets/catalog.js";
 import { OFFER } from "../../assets/offer.js";
 import { PACKAGE, offerOn } from "../../src/offer.js";
 
@@ -133,6 +134,12 @@ test.describe("offer on", () => {
     await expect(page).toHaveURL(new RegExp(`service=${OFFER.slug}`));
     await expect(page.locator("#summary-total")).toHaveText("£199");
     await expect(page.locator("#checkout-service option")).not.toContainText(["Growth Launch Package"]);
+    await expect(page.locator("#summary-extras li")).toHaveText(catalogItem(OFFER.slug).extras.map((extra) => extra.label));
+    await expect(page.locator("#summary-features li")).toHaveCount(4);
+    // The extras belong to this package only.
+    await page.locator("#checkout-service").selectOption("multi-page-website");
+    await expect(page.locator("#summary-extras")).toBeHidden();
+    await expect(page.locator("#summary-total")).toHaveText("£179");
   });
 });
 

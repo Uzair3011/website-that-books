@@ -14,8 +14,13 @@ const item = (fields) =>
     purchasable: false,
     testOnly: false,
     features: Object.freeze([]),
+    // Included at no added cost, on top of a package's services: { name, text, label }.
+    extras: Object.freeze([]),
     ...fields,
   });
+
+// Website Care's monthly price, also quoted wherever the offer's free months are described.
+const CARE_PRICE = 49;
 
 // The four services sold together, as the Growth Launch Package or as the offer replacing it.
 const BUNDLE = Object.freeze([
@@ -109,7 +114,7 @@ export const CATALOG = Object.freeze([
     slug: "website-care",
     name: "Website Care",
     href: "/website-care",
-    price: 49,
+    price: CARE_PRICE,
     unit: "/ month",
     from: true,
     description: "Optional. We look after the site so you do not have to.",
@@ -143,8 +148,33 @@ export const CATALOG = Object.freeze([
     purchasable: true,
     package: true,
     description:
-      "A professional website, Google Business Profile and local SEO setup, an AI receptionist and website chat, and one dashboard for every enquiry.",
+      "A professional website, Google Business Profile and local SEO setup, an AI receptionist and website chat, and one dashboard for every enquiry. Logo, social pages, business email and 3 months of website care included.",
     includes: BUNDLE,
+    // The one list of the offer's free extras: the offer page, /pricing, checkout, the order email
+    // and both assistants read it. They have no price, so they never count towards the saving.
+    // `label` is the one-line version.
+    extras: Object.freeze([
+      Object.freeze({
+        name: "Logo",
+        text: "A logo for your business, used on your website and social pages.",
+        label: "Logo",
+      }),
+      Object.freeze({
+        name: "Social pages",
+        text: "Facebook and Instagram page setup.",
+        label: "Social pages: Facebook and Instagram page setup",
+      }),
+      Object.freeze({
+        name: "Business email",
+        text: "One address on your own domain.",
+        label: "Business email: one address on your own domain",
+      }),
+      Object.freeze({
+        name: "3 months of Website Care free",
+        text: `Then optional from £${CARE_PRICE} a month, only if you choose to continue.`,
+        label: `3 months of Website Care free, then optional from £${CARE_PRICE} a month`,
+      }),
+    ]),
   }),
   // Checks the whole payment flow for £1. The API only sells it with a Stripe test key and the
   // database refuses to record it as a live payment, so it can never charge a real card.

@@ -36,6 +36,10 @@ const form = `<div class="checkout-grid">
                 <h2 class="checkout-service-name" id="summary-name">Choose a service</h2>
                 <p id="summary-description">Pick a service above to see exactly what is included and what you pay.</p>
                 <ul class="tick-list" id="summary-features"></ul>
+                <div class="checkout-extras" id="summary-extras" hidden>
+                  <p class="bundle-label">Also included at no extra cost</p>
+                  <ul class="tick-list"></ul>
+                </div>
               </div>
               <dl class="checkout-lines">
                 <div><dt>Price</dt><dd id="summary-price">–</dd></div>

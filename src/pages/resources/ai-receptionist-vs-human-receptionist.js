@@ -273,7 +273,7 @@ export default articlePage({
         `<div class="rv-price">
           <div class="rv-price-copy">
             <p>Our <a href="/ai-receptionist-middlesbrough">AI receptionist for local businesses</a> is ${setup} setup, excluding VAT. The AI provider charges for usage, which we pass on at cost with no mark-up, and the expected monthly figure is confirmed in writing before work starts.</p>
-            <p>It is also part of the ${PACKAGE.link} at ${gbp(PACKAGE.price)}, with a website, local SEO and booking automation. It sits beside our other services on <a href="/pricing">the Veltra Media price list</a>.</p>
+            <p>It is also part of the ${PACKAGE.link} at ${gbp(PACKAGE.price)}, with a website, local SEO and booking automation${PACKAGE.plusExtras}. It sits beside our other services on <a href="/pricing">the Veltra Media price list</a>.</p>
           </div>
           ${priceCard}
         </div>`,
