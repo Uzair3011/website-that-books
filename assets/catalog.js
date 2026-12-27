@@ -166,8 +166,8 @@ export const CATALOG = Object.freeze([
       }),
       Object.freeze({
         name: "Business email",
-        text: "One address on your own domain.",
-        label: "Business email: one address on your own domain",
+        text: "One address on your own domain. You pay for the domain and mailbox.",
+        label: "Business email: one address on your own domain (you pay for the domain and mailbox)",
       }),
       Object.freeze({
         name: "3 months of Website Care free",

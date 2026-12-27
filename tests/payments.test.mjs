@@ -82,7 +82,7 @@ test("one catalogue drives /pricing, the package and the checkout", () => {
       ["website-care", 49],
     ],
   );
-  assert.equal(SYSTEM.price, catalogItem("growth-launch-package").price);
+  assert.equal(SYSTEM.price, catalogItem(currentSlug("growth-launch-package")).price);
   assert.deepEqual(
     SYSTEM.components.map((c) => c.price),
     catalogItem("growth-launch-package").includes.map((slug) => catalogItem(slug).price),

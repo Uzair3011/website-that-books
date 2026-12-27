@@ -218,9 +218,9 @@ build: add a Vercel deploy hook (Settings → Git → Deploy Hooks, branch `main
 The AI phone assistant keeps its own copy of the prices: run `npm run voice:agent` after the offer
 starts and again after it ends.
 
-`/terms` and `/med-spa-growth-system` do not follow the switch: they still quote the £499 package.
+`/terms` and `/med-spa-growth-system` follow the switch too, including the offer's own terms.
 
-`/med-spa-growth-system` has **no price of its own**. It is the £499 Growth
+`/med-spa-growth-system` has **no price of its own**. It is the New Year offer while that is on, otherwise the £499 Growth
 Launch Package — multi-page website £179, local SEO + Google Business Profile
 £99, AI receptionist + website chat £199, CRM/booking/follow-up £199 — defined
 in `assets/business.js`, which is also what the opportunity calculator and the

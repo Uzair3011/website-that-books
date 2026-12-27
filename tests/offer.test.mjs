@@ -45,8 +45,6 @@ const STATES = {
 };
 // All four at once: each takes a couple of seconds.
 for (const name of Object.keys(STATES)) site(name).catch(() => {});
-// Their new wording waits for the owner's approval, so these two still show the package.
-const AWAITING_WORDING = ["/terms", "/med-spa-growth-system"];
 const PACKAGE_WORDS = /£499|Growth Launch Package|save 26%/i;
 const OFFER_WORDS = /New Year|£477|save 70%/i;
 
@@ -97,14 +95,32 @@ test("only one of the offer and the package is ever on sale", () => {
 test("while on, no page shows the £499 package", async () => {
   const { html, onSale, llms } = await site("on");
   for (const [path, page] of Object.entries(html)) {
-    if (AWAITING_WORDING.includes(path)) continue;
     assert.doesNotMatch(text(page), PACKAGE_WORDS, path);
     assert.ok(!page.includes("service=growth-launch-package"), `${path} links to the old checkout item`);
     assert.doesNotMatch(text(page), /normally £|was £|£700|only \d+ left/i, path);
   }
   assert.ok(onSale.includes(OFFER.slug) && !onSale.includes(OFFER.replaces));
-  const lines = llms.split("\n").filter((line) => !AWAITING_WORDING.some((path) => line.includes(`${path})`)));
-  assert.doesNotMatch(lines.join("\n"), PACKAGE_WORDS);
+  assert.doesNotMatch(llms, PACKAGE_WORDS);
+});
+
+test("the terms and the med-spa page follow the offer, and go back when it ends", async () => {
+  const on = (await site("on")).html;
+  const terms = text(on["/terms"]);
+  for (const line of [
+    "The New Year Digital Upgrade is £199 as a one-off project fee",
+    "The first 3 months of Website Care are free with this offer. It ends after that unless you choose to continue.",
+    "you own your domain and business email, and pay the provider for both.",
+  ]) assert.ok(terms.includes(line), line);
+  const dated = text((await site("dated")).html["/terms"]);
+  assert.match(dated, /This price applies to orders paid for by \d+ \w+ \d{4}\./);
+  assert.ok(text(on["/med-spa-growth-system"]).includes("The New Year Digital Upgrade, £199 one-off"));
+  assert.match(text(on["/med-spa-growth-system"]), /Save 70%.*Logo, social pages, business email and 3 months of free website care/);
+  for (const state of ["off", "ended"]) {
+    const { html } = await site(state);
+    assert.ok(text(html["/terms"]).includes("The Growth Launch Package is £499 as a one-off project fee"));
+    assert.ok(text(html["/med-spa-growth-system"]).includes("The Growth Launch Package, £499 one-off"));
+    for (const path of ["/terms", "/med-spa-growth-system"]) assert.doesNotMatch(text(html[path]), OFFER_WORDS, path);
+  }
 });
 
 test("while on, /pricing sells the offer and leaves the other prices alone", async () => {
@@ -169,7 +185,7 @@ test("/new-year-offer carries the agreed copy, buttons and structured data", asy
     "Do I own the website?",
     "I only sell online. Is this for me?",
     "I already have a website. Can I still get this?",
-    "Price excludes VAT. Domain name and AI usage are charged at cost and confirmed in writing before work starts. Google verifies Business Profiles before they go live. Your first 3 months of Website Care are free. After that it’s optional, from £49 a month, and we won’t charge you unless you choose to continue.",
+    "Price excludes VAT. You own your domain name and business email, so you pay the provider for the domain and the mailbox. AI usage is charged at cost. These costs are confirmed in writing before work starts. Google verifies Business Profiles before they go live. Your first 3 months of Website Care are free. After that it’s optional, from £49 a month, and we won’t charge you unless you choose to continue.",
   ])
     assert.ok(words.includes(part), part);
   assert.ok(!words.includes("Offer ends"));
@@ -229,6 +245,7 @@ test("the four extras are the same everywhere, unpriced, and only in this offer"
   for (const knowledge of [chat, voiceKnowledge()]) if (offerActive()) for (const { name } of offer.extras) assert.ok(knowledge.includes(name), name);
   assert.deepEqual(scopeFor(OFFER.slug).at(-1), { name: "Also included at no extra cost", features: offer.extras.map((extra) => extra.label) });
   assert.equal(scopeFor(OFFER.replaces).length, 4);
+  assert.match(runningCostsFor(OFFER.slug).join(" "), /Business email: you pay the mailbox provider/);
   assert.match(runningCostsFor(OFFER.slug).join(" "), /free for your first 3 months.*won’t charge you unless you choose to continue/);
   assert.doesNotMatch(runningCostsFor(OFFER.replaces).join(" "), /first 3 months/);
   for (const state of ["off", "ended"])

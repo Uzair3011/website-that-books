@@ -121,11 +121,14 @@ export function runningCostsFor(slug) {
   for (const part of parts) lines.push(...(RUNNING_COSTS[part] || []));
   // The offer's free months, so the handover email never suggests care is already being charged.
   if (item.extras.length)
-    return lines.map((line) =>
-      line.startsWith("Website care (optional)")
-        ? `Website care: free for your first 3 months. After that it’s optional, from £${catalogItem("website-care").price} a month, and we won’t charge you unless you choose to continue.`
-        : line,
-    );
+    return [
+      ...lines.map((line) =>
+        line.startsWith("Website care (optional)")
+          ? `Website care: free for your first 3 months. After that it’s optional, from £${catalogItem("website-care").price} a month, and we won’t charge you unless you choose to continue.`
+          : line,
+      ),
+      "Business email: you pay the mailbox provider directly, at their price.",
+    ];
   return lines;
 }
 

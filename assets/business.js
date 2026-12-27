@@ -1,10 +1,11 @@
 import { CURRENCY, catalogItem } from "./catalog.js";
+import { currentSlug } from "./offer.js";
 
 // The med-spa growth system is the Growth Launch Package from /pricing, at the
-// same package price. The components are the standard services it includes,
+// same package price, or the New Year offer while that replaces it. The components are the standard services it includes,
 // each at its own published price, all read from assets/catalog.js so no
 // number here can differ from /pricing.
-const growth = catalogItem("growth-launch-package");
+const growth = catalogItem(currentSlug("growth-launch-package"));
 const labels = {
   "multi-page-website": "Multi-page website, up to five pages",
   "local-seo-google-business-profile": "Local SEO and Google Business Profile setup",

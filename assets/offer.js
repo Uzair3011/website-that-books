@@ -11,7 +11,7 @@ export const OFFER = Object.freeze({
   enabled: true,
   // The offer's last day in the UK, as "YYYY-MM-DD" (it ends at midnight that night). Leave it
   // blank for no end date: then no date is shown anywhere.
-  endDate: "",
+  endDate: "2027-01-31",
   name: "New Year Digital Upgrade",
   // Whole pounds, excluding VAT. The "bought separately" price is not set here: it is always the
   // sum of the four services' own prices in assets/catalog.js.

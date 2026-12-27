@@ -1,4 +1,5 @@
 import { SETUP_TOTAL, SYSTEM } from "../../assets/business.js";
+import { PACKAGE, gbp } from "../offer.js";
 import {
   CTA,
   breadcrumbJsonLd,
@@ -14,7 +15,7 @@ import {
 // clinic positioning and the opportunity calculator that no longer belong on
 // the agency homepage.
 //
-// The system is the Growth Launch Package from /pricing, at the same price.
+// The system is the package on sale on /pricing (the New Year offer while it is on), at the same price.
 // Every figure comes from assets/business.js so the page, the calculator and
 // /terms cannot drift.
 const money = (amount) =>
@@ -54,7 +55,7 @@ const FAQS = [
   },
   {
     q: "What does the system cost, and how does the guarantee work?",
-    a: '<p>The system is our Growth Launch Package, at the same £499 any business pays, excluding VAT. It covers a multi-page website, local SEO and Google Business Profile setup, an AI receptionist and website chat, and CRM, booking and follow-up automation. You can also buy any one of them on its own. The delivery guarantee applies to the agreed launch checklist, with a 14-day opportunity to fix failures. <a href="/pricing">See the full price list</a> or <a href="/terms">read all scope and guarantee terms.</a></p>',
+    a: `<p>The system is our ${PACKAGE.name}, at the same ${gbp(PACKAGE.price)} any business pays, excluding VAT. It covers a multi-page website, local SEO and Google Business Profile setup, an AI receptionist and website chat, and CRM, booking and follow-up automation${PACKAGE.plusExtras}. You can also buy any one of them on its own. The delivery guarantee applies to the agreed launch checklist, with a 14-day opportunity to fix failures. <a href="/pricing">See the full price list</a> or <a href="/terms">read all scope and guarantee terms.</a></p>`,
   },
   {
     q: "Do I have to sign a long contract?",
@@ -77,7 +78,7 @@ const body = `      <section class="hero">
                 <a class="btn" href="/contact">Book a free strategy call${icon("arrow-up")}</a>
                 <a class="btn secondary" href="#system-pricing">See what it costs</a>
               </div>
-              <p class="hero-note">The Growth Launch Package, £499 one-off, and you can buy any part of it on its own. <a href="/pricing" style="color: inherit; text-decoration: underline">See the full price list.</a></p>
+              <p class="hero-note">The ${PACKAGE.name}, ${gbp(PACKAGE.price)} one-off, and you can buy any part of it on its own. <a href="/pricing" style="color: inherit; text-decoration: underline">See the full price list.</a></p>
             </div>
             <figure class="hero-media reveal">
               <img src="/assets/work/hero-med-spa-dashboard.webp" width="1600" height="941" loading="eager" fetchpriority="high" style="border: 1px solid var(--line); border-radius: 24px; box-shadow: 0 40px 70px -34px rgba(7, 19, 19, 0.45)" alt="The Lumière Aesthetics lead dashboard: counts of new leads, treatment interest, consultations awaiting review and upcoming bookings, a lead conversion chart for the week and a table of incoming enquiries with their status." />
@@ -183,12 +184,12 @@ const body = `      <section class="hero">
             <div class="section-head" style="margin-bottom: 0">
               <p class="eyebrow">Investment</p>
               <h2>One package. The same price everyone pays.</h2>
-              <p>The system is the Growth Launch Package from <a href="/pricing" class="text-link">our pricing page</a>, at the same price any business pays &mdash; and you can still buy any part of it on its own.</p>
+              <p>The system is the ${PACKAGE.name} from <a href="/pricing" class="text-link">our pricing page</a>, at the same price any business pays &mdash; and you can still buy any part of it on its own.</p>
               <p><a class="text-link" href="/terms#guarantee">How the launch guarantee works${icon("arrow-up")}</a></p>
             </div>
             <article class="price-card featured">
               <p class="price-name">Med-spa growth system</p>
-              <p class="price-flag">Save ${Math.round(((separately - SETUP_TOTAL) / separately) * 100)}%</p>
+              <p class="price-flag">Save ${PACKAGE.percent}%</p>
               <p class="offer-price">
                 <s class="price-was"><span class="visually-hidden">Bought separately: </span>${money(separately)}</s>
                 <strong data-setup-price>${money(SETUP_TOTAL)}</strong>
@@ -197,7 +198,7 @@ const body = `      <section class="hero">
               <p class="monthly-price">Then optional website care from <b>${money(SYSTEM.care)} / month</b></p>
               <ul class="tick-list">
 ${components}
-                <li>${icon("check")}<span>One location and one calendar connection</span></li>
+${PACKAGE.extras.length ? `                <li>${icon("check")}<span>Logo, social pages, business email and 3 months of free website care</span></li>\n` : ""}                <li>${icon("check")}<span>One location and one calendar connection</span></li>
                 <li>${icon("check")}<span>AI provider usage passed through at cost</span></li>
                 <li>${icon("check")}<span>Month-to-month after launch. Care is never required</span></li>
               </ul>
@@ -262,7 +263,7 @@ export default {
   path: "/med-spa-growth-system",
   title: "Med Spa Websites, AI Reception & Booking | Veltra Media",
   description:
-    "Websites, AI reception and online booking for med spas and aesthetic clinics: the £499 Growth Launch Package, with each part also available on its own.",
+    `Websites, AI reception and online booking for med spas and aesthetic clinics: the ${gbp(PACKAGE.price)} ${PACKAGE.name}, with each part also available on its own.`,
   jsonLd: [
     serviceJsonLd({
       name: "Med spa growth system",

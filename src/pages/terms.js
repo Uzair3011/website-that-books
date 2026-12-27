@@ -1,5 +1,15 @@
 import { checkoutEnabled } from "../../lib/payments.js";
+import { PACKAGE, endLabel, gbp, offerOn } from "../offer.js";
 import { CTA, breadcrumbJsonLd } from "../site.js";
+
+// The New Year offer's own terms, only while it is on.
+const offerTerms = offerOn
+  ? {
+      price: ` This price applies to orders paid for ${endLabel ? `by ${endLabel}` : "while the offer is shown there"}.`,
+      care: " The first 3 months of Website Care are free with this offer. It ends after that unless you choose to continue.",
+      email: ` With the ${PACKAGE.name}, you own your domain and business email, and pay the provider for both.`,
+    }
+  : { price: "", care: "", email: "" };
 
 // Online checkout is switched on per build; the payment clause says what this build really does.
 const payments = checkoutEnabled()
@@ -14,7 +24,7 @@ const body = `      <section class="hero">
         <div class="container narrow">
           <p class="eyebrow">Terms</p>
           <h1>Terms and conditions</h1>
-          <p class="lede"><strong>The offer, in plain English.</strong> Last updated 29 September 2026. These are the advertised terms. Your signed proposal or statement of work confirms the exact scope, acceptance checks, delivery schedule and any agreed variations before payment.</p>
+          <p class="lede"><strong>The offer, in plain English.</strong> Last updated 27 December 2026. These are the advertised terms. Your signed proposal or statement of work confirms the exact scope, acceptance checks, delivery schedule and any agreed variations before payment.</p>
         </div>
       </section>
 
@@ -22,14 +32,14 @@ const body = `      <section class="hero">
         <div class="container narrow">
           <div class="prose">
             <h2>Standard service pricing</h2>
-            <p>Prices shown on <a href="/pricing">the pricing page</a> are in GBP and exclude VAT. Any VAT that applies is shown on your written proposal and invoice. Website packages are Simple Landing Page £99 and Multi-Page Website £179, each as a one-off project fee for the scope described. The Growth Launch Package is £499 as a one-off project fee for the services listed on the pricing page. Individual services are priced separately and may be purchased on their own; no package or bundle is a condition of buying any single service.</p>
+            <p>Prices shown on <a href="/pricing">the pricing page</a> are in GBP and exclude VAT. Any VAT that applies is shown on your written proposal and invoice. Website packages are Simple Landing Page £99 and Multi-Page Website £179, each as a one-off project fee for the scope described. The ${PACKAGE.name} is ${gbp(PACKAGE.price)} as a one-off project fee for the services listed on the pricing page.${offerTerms.price}${offerTerms.care} Individual services are priced separately and may be purchased on their own; no package or bundle is a condition of buying any single service.</p>
             <p>Website care, from £49 a month, is provided month to month and may be cancelled with 30 days' written notice. Services already delivered and usage already consumed remain payable.</p>
 
             <h2>Scope, timelines and revisions</h2>
             <p>Stated delivery times run from content approval, not from the date of enquiry or deposit. Each package includes the number of revision rounds listed on the pricing page. Work outside the agreed written scope &mdash; ecommerce, memberships, directories, additional pages, unusual integrations or major redesigns &mdash; is quoted separately and is not started without approval.</p>
 
             <h2>Third-party and usage costs</h2>
-            <p>Domain registration, paid advertising and media buying, premium third-party subscriptions, and the usage cost of any AI provider behind an AI receptionist are excluded unless specifically quoted. Where they apply, they are shown at cost and confirmed in writing before work begins.</p>
+            <p>Domain registration, paid advertising and media buying, premium third-party subscriptions, and the usage cost of any AI provider behind an AI receptionist are excluded unless specifically quoted. Where they apply, they are shown at cost and confirmed in writing before work begins.${offerTerms.email}</p>
 
             <h2>Ownership</h2>
             <p>Once the agreed project fees are paid, the website and the original content created for it are yours, subject only to any third-party software licences explained in your proposal. You retain your domain and any content you supply. A care plan is never a condition of retaining your own website. We provide an available lead-data export; additional migration work is quoted separately.</p>
@@ -39,7 +49,7 @@ const body = `      <section class="hero">
             <p>AI features support approved administrative questions, intake and scheduling. They do not provide professional, clinical, legal or financial advice, determine suitability, or replace human judgement. Calculators and interface previews on this site are illustrations, not client results or promised returns. Your results depend on your traffic, demand, offer, team and follow-through.</p>
 
             <h2 id="med-spa-offer">Med-spa growth system</h2>
-            <p>The system described on <a href="/med-spa-growth-system">the med-spa growth system page</a> is the Growth Launch Package, at the same price shown on the pricing page: £499, excluding VAT, as a one-off project fee. It includes a multi-page website (£179 on its own), local SEO and Google Business Profile setup (£99), an AI receptionist and website chat (£199), and CRM, booking and follow-up automation (£199). Each can be bought on its own at those prices.</p>
+            <p>The system described on <a href="/med-spa-growth-system">the med-spa growth system page</a> is the ${PACKAGE.name}, at the same price shown on the pricing page: ${gbp(PACKAGE.price)}, excluding VAT, as a one-off project fee. It includes a multi-page website (£179 on its own), local SEO and Google Business Profile setup (£99), an AI receptionist and website chat (£199), and CRM, booking and follow-up automation (£199). Each can be bought on its own at those prices.</p>
             <p>The scope covers one business location, up to five website pages, one AI receptionist, one website chat widget, one calendar connection, and agreed lead-capture and follow-up sequences. Analytics configuration, lead-response templates, team training, an initial campaign planning session and a 30-day launch check-in are included. Supported connections and the final content scope are confirmed in writing.</p>
 
             <h3>Recurring costs</h3>

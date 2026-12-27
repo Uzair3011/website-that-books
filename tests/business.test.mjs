@@ -5,17 +5,20 @@ import {
   SYSTEM,
   calculateOpportunity,
 } from "../assets/business.js";
+import { catalogItem } from "../assets/catalog.js";
+import { currentSlug } from "../assets/offer.js";
 import { normalizePhone, validateInquiry } from "../assets/validation.js";
 
-test("the med-spa system is the Growth Launch Package at its published price", () => {
+test("the med-spa system is the package on sale at its published price", () => {
   // Every figure must match a price published on /pricing. If one changes
   // there and not here, this fails rather than shipping two different numbers.
   assert.deepEqual(
     SYSTEM.components.map((component) => component.price),
     [179, 99, 199, 199],
   );
-  assert.equal(SYSTEM.package, "Growth Launch Package");
-  assert.equal(SETUP_TOTAL, 499);
+  const onSale = catalogItem(currentSlug("growth-launch-package"));
+  assert.equal(SYSTEM.package, onSale.name);
+  assert.equal(SETUP_TOTAL, onSale.price);
   assert.equal(SYSTEM.care, 49);
   assert.equal(SYSTEM.currency, "GBP");
 });
@@ -28,7 +31,7 @@ test("opportunity deducts treatment costs and the care plan; payback uses contri
   assert.equal(result.gross, 2800);
   assert.equal(result.contribution, 1351);
   assert.equal(result.breakeven, 1);
-  assert.equal(result.payback, 499 / 1351);
+  assert.equal(result.payback, SETUP_TOTAL / 1351);
 });
 test("zero visits and unprofitable scenarios do not imply setup payback", () => {
   assert.deepEqual(calculateOpportunity({ visits: 0, value: 350, margin: 50 }), {

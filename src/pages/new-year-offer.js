@@ -45,7 +45,7 @@ const AUDIENCES = [
 const FAQS = [
   {
     q: `Is ${gbp(OFFER.price)} the full price?`,
-    a: "<p>It’s a one-off price for everything listed. VAT is added if it applies. Your domain name and AI usage are charged at cost, and we confirm both in writing before we start.</p>",
+    a: "<p>It’s a one-off price for everything listed. VAT is added if it applies. You own your domain name and business email, so you pay the provider for the domain and the mailbox. AI usage is charged at cost. We confirm these costs in writing before we start.</p>",
   },
   {
     q: "Do I have to pay every month?",
@@ -173,7 +173,7 @@ ${finalCta({
 
       <section class="section tight" aria-label="Small print">
         <div class="container">
-          <p class="disclosure offer-small-print">Price excludes VAT. Domain name and AI usage are charged at cost and confirmed in writing before work starts. Google verifies Business Profiles before they go live. ${CARE_TERMS}${endLabel ? ` Offer ends ${endLabel}.` : ""}</p>
+          <p class="disclosure offer-small-print">Price excludes VAT. You own your domain name and business email, so you pay the provider for the domain and the mailbox. AI usage is charged at cost. These costs are confirmed in writing before work starts. Google verifies Business Profiles before they go live. ${CARE_TERMS}${endLabel ? ` Offer ends ${endLabel}.` : ""}</p>
         </div>
       </section>`;
 
